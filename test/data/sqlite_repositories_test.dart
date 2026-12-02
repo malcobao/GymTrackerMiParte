@@ -66,17 +66,27 @@ void main() {
         );
         expect(tables.map((t) => t['name']), [
           'activity_types',
+          'body_weight_logs',
           'calibration_sessions',
           'calibration_sets',
+          'checkin_items',
+          'daily_checkins',
+          'exercise_catalog',
+          'exercise_contraindications',
+          'exercise_load_references',
           'exercises',
           'injuries',
           'lifestyle',
           'movements',
+          'plan_days',
+          'plan_exercises',
+          'plan_reasons',
           'preferred_activities',
           'profile',
           'routines',
           'strength_baselines',
           'training_availability',
+          'training_plans',
           'workout_sets',
         ]);
         final fk = await db.rawQuery('PRAGMA foreign_keys');

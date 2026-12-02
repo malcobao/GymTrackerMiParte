@@ -1142,4 +1142,573 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get navCoach => 'Coach';
+
+  @override
+  String get coachToday => 'Today';
+
+  @override
+  String get coachCalendar => 'Calendar';
+
+  @override
+  String get coachProgress => 'Progress';
+
+  @override
+  String get coachPlan => 'Plan';
+
+  @override
+  String get coachNeedsProfile =>
+      'Answer the training questionnaire so the coach can build your plan.';
+
+  @override
+  String get coachNoPlanTitle => 'Your personalised plan';
+
+  @override
+  String get coachNoPlanText =>
+      'The coach combines your schedule, sleep, steps, injuries, strength and goal into a science-based weekly plan with sets, reps and weights.';
+
+  @override
+  String get generatePlan => 'Generate my plan';
+
+  @override
+  String get regeneratePlan => 'Generate a new plan';
+
+  @override
+  String get planPreviewTitle => 'Your new plan';
+
+  @override
+  String get usePlan => 'Use this plan';
+
+  @override
+  String get replacePlanTitle => 'Replace your current plan?';
+
+  @override
+  String get replacePlanMessage =>
+      'Its routines are archived; your history, calendar and statistics are kept.';
+
+  @override
+  String get replace => 'Replace';
+
+  @override
+  String get planSaved => 'Your plan is ready. Let\'s go!';
+
+  @override
+  String get yourProfile => 'Your profile';
+
+  @override
+  String classLabel(String level, String time, String fatigue) {
+    return '$level with $time and $fatigue';
+  }
+
+  @override
+  String get timeLow => 'little time';
+
+  @override
+  String get timeMedium => 'some time';
+
+  @override
+  String get timeHigh => 'plenty of time';
+
+  @override
+  String get fatigueLow => 'low fatigue';
+
+  @override
+  String get fatigueMedium => 'moderate fatigue';
+
+  @override
+  String get fatigueHigh => 'high fatigue';
+
+  @override
+  String get splitFullBody => 'Full body';
+
+  @override
+  String get splitUpperLower => 'Upper / lower';
+
+  @override
+  String get splitPpl => 'Push / pull / legs';
+
+  @override
+  String get splitPplUpperLower => 'Push / pull / legs + upper / lower';
+
+  @override
+  String daysPerWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days a week',
+      one: '1 day a week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dayFullBody => 'Full body';
+
+  @override
+  String get dayUpper => 'Upper';
+
+  @override
+  String get dayLower => 'Lower';
+
+  @override
+  String get dayPush => 'Push';
+
+  @override
+  String get dayPull => 'Pull';
+
+  @override
+  String get dayLegs => 'Legs';
+
+  @override
+  String get bodyweight => 'Bodyweight';
+
+  @override
+  String get startLight => 'Start light';
+
+  @override
+  String restSeconds(int seconds) {
+    return 'Rest $seconds s';
+  }
+
+  @override
+  String cautionArea(String area) {
+    return 'Take care: $area';
+  }
+
+  @override
+  String stepsGoal(String steps) {
+    return 'Walk $steps steps';
+  }
+
+  @override
+  String get yourWeek => 'Your week';
+
+  @override
+  String get strengthSessions => 'Strength sessions';
+
+  @override
+  String get cardioSessions => 'Cardio and sports';
+
+  @override
+  String get energyTitle => 'Energy (estimate)';
+
+  @override
+  String get maintenanceKcal => 'Maintenance';
+
+  @override
+  String get targetKcal => 'Suggested intake';
+
+  @override
+  String get proteinLabel => 'Protein';
+
+  @override
+  String kcalPerDay(String value) {
+    return '$value kcal/day';
+  }
+
+  @override
+  String gramsPerDay(String value) {
+    return '$value g/day';
+  }
+
+  @override
+  String balanceDeficit(String value) {
+    return 'Deficit of $value kcal/day';
+  }
+
+  @override
+  String balanceSurplus(String value) {
+    return 'Surplus of $value kcal/day';
+  }
+
+  @override
+  String get balanceMaintain => 'Maintenance calories';
+
+  @override
+  String get whyThisPlan => 'Why this plan';
+
+  @override
+  String get disclaimer =>
+      'Estimates for healthy adults, not medical or nutritional advice. If you have a health condition, check with a professional.';
+
+  @override
+  String reasonFrequency(int days) {
+    return '$days strength days: every muscle is trained about twice a week, which builds more muscle than once a week.';
+  }
+
+  @override
+  String get reasonFatigueReduced =>
+      'One day less than you have available: with short sleep or long workdays, recovery is the limit.';
+
+  @override
+  String reasonLevelCap(int days) {
+    return '$days days is the right amount for your level; more would add fatigue faster than results.';
+  }
+
+  @override
+  String get reasonTime =>
+      'Short sessions: the most important exercises go first, so nothing essential is cut.';
+
+  @override
+  String get reasonRepsStrength =>
+      'Heavy sets of 4–6 reps on the big lifts build strength; 8–10 on accessories.';
+
+  @override
+  String get reasonRepsMuscle =>
+      '6–10 reps on compounds and 10–15 on accessories: muscle grows across a wide range of loads when sets end close to failure.';
+
+  @override
+  String get reasonRepsFatLoss =>
+      '8–15 reps with shorter rests: you keep your muscle while eating less and work more per minute.';
+
+  @override
+  String get reasonRepsGeneral =>
+      '8–15 reps with moderate weights: safe, effective and easy to recover from.';
+
+  @override
+  String get reasonStartingWeights =>
+      'Starting weights come from your lifts, leaving 2–3 reps in reserve; accessories start medium-low. Mark them too light or too heavy and the next session adjusts.';
+
+  @override
+  String get reasonCalibration =>
+      'You haven\'t calibrated yet: start light (a weight you could lift 3 more times) and the weights you record become your baseline.';
+
+  @override
+  String get reasonProgression =>
+      'Double progression: when you reach the top of the rep range in every set, the weight goes up one step.';
+
+  @override
+  String reasonInjuryAvoided(String area) {
+    return 'Exercises that load your $area were replaced or removed.';
+  }
+
+  @override
+  String reasonInjuryCaution(String area) {
+    return 'Mild injury ($area): those exercises stay, marked with a warning. Stop if it hurts.';
+  }
+
+  @override
+  String reasonSteps(String current, String target) {
+    return 'Steps: from $current to $target a day. The benefit levels off around 8,000–10,000 a day under 60, and 6,000–8,000 from 60.';
+  }
+
+  @override
+  String reasonCardio(int minutes) {
+    return '$minutes min of cardio a week with the activities you enjoy; with your steps it adds up towards the 150–300 min of weekly activity adults need.';
+  }
+
+  @override
+  String get reasonEnergy =>
+      'Calories: resting expenditure (Mifflin–St Jeor) plus your steps, work and training. The weight forecast is recalculated every week as your weight changes.';
+
+  @override
+  String get reasonProtein =>
+      'Protein around 1.6 g per kg a day supports the muscle you build training.';
+
+  @override
+  String get quote0 => 'Small steps every day add up to big changes.';
+
+  @override
+  String get quote1 =>
+      'You don\'t have to be great to start, but you have to start to be great.';
+
+  @override
+  String get quote2 => 'The best workout is the one you actually do.';
+
+  @override
+  String get quote3 => 'Consistency beats intensity.';
+
+  @override
+  String get quote4 => 'Your future self is watching. Make them proud.';
+
+  @override
+  String get quote5 => 'One more rep. One more day. One more step.';
+
+  @override
+  String get quote6 => 'Progress, not perfection.';
+
+  @override
+  String get quote7 => 'Strong is built one session at a time.';
+
+  @override
+  String get quote8 => 'Rest when you need to, but never quit.';
+
+  @override
+  String get quote9 =>
+      'Discipline is choosing what you want most over what you want now.';
+
+  @override
+  String get quote10 => 'Every expert was once a beginner.';
+
+  @override
+  String get quote11 => 'Show up today. Tomorrow will thank you.';
+
+  @override
+  String get quote12 => 'Motivation starts you; habit keeps you going.';
+
+  @override
+  String get quote13 => 'The hardest part is walking through the door.';
+
+  @override
+  String get quote14 => 'Your only competition is who you were yesterday.';
+
+  @override
+  String get quote15 => 'A missed day is a pause, not the end.';
+
+  @override
+  String get quote16 =>
+      'Fall in love with the process and the results will follow.';
+
+  @override
+  String get quote17 => 'Sweat now, smile later.';
+
+  @override
+  String get quote18 => 'You are stronger than your excuses.';
+
+  @override
+  String get quote19 => 'Today counts. Make it a good one.';
+
+  @override
+  String todaySession(String title) {
+    return 'Today: $title';
+  }
+
+  @override
+  String get restDay => 'Rest day';
+
+  @override
+  String get restDayText =>
+      'Recovery is part of the plan. Hit your steps and come back stronger.';
+
+  @override
+  String nextSession(String day, String title) {
+    return 'Next: $day · $title';
+  }
+
+  @override
+  String exercisesDone(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String get markDone => 'Mark as done';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get setsLabel => 'Sets';
+
+  @override
+  String get howDidItFeel => 'How did the weight feel?';
+
+  @override
+  String get feedbackTooLight => 'Too light';
+
+  @override
+  String get feedbackOk => 'Just right';
+
+  @override
+  String get feedbackTooHeavy => 'Too heavy';
+
+  @override
+  String nextTargetHint(int reps) {
+    return 'Reach $reps reps in every set and the weight goes up next time.';
+  }
+
+  @override
+  String get startLightHint =>
+      'Pick a weight you could lift 3 more times; it becomes your starting point.';
+
+  @override
+  String get weightUpBadge => 'More weight!';
+
+  @override
+  String get cardioBonus => 'Bonus';
+
+  @override
+  String get didntGo => 'I didn\'t go today';
+
+  @override
+  String get didntGoTitle => 'Mark today as missed?';
+
+  @override
+  String get didntGoMessage => 'What you ticked today will be removed.';
+
+  @override
+  String get missedToday =>
+      'Today is marked as missed. It happens: tomorrow is a new chance.';
+
+  @override
+  String get iDidTrain => 'I did train';
+
+  @override
+  String get openWorkout => 'Detailed log';
+
+  @override
+  String get sessionComplete => 'Great job! Session complete.';
+
+  @override
+  String get legendHappy => 'All done or more weight';
+
+  @override
+  String get legendNeutral => 'Partly done';
+
+  @override
+  String get legendSad => 'Didn\'t go';
+
+  @override
+  String get legendBonus => 'Cardio bonus';
+
+  @override
+  String get nothingRecorded => 'Nothing recorded';
+
+  @override
+  String get plannedLabel => 'Planned';
+
+  @override
+  String get previousMonth => 'Previous month';
+
+  @override
+  String get nextMonth => 'Next month';
+
+  @override
+  String goalTargetWeight(String weight) {
+    return 'Goal: reach $weight';
+  }
+
+  @override
+  String goalTargetLift(String lift, String weight) {
+    return 'Goal: $lift at $weight';
+  }
+
+  @override
+  String goalFitnessWeeks(int count) {
+    return 'Goal: $count active weeks';
+  }
+
+  @override
+  String get etaIfYouKeep => 'If you keep this pace, you\'ll get there in';
+
+  @override
+  String etaWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '≈ $count weeks',
+      one: '≈ 1 week',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String etaDate(String date) {
+    return 'around $date';
+  }
+
+  @override
+  String get etaReached => 'Goal reached! Time to set a new one.';
+
+  @override
+  String get etaUnknown =>
+      'At this pace the goal is more than 3 years away. More steps or one more session would help.';
+
+  @override
+  String etaRealPace(String pace, int count) {
+    return 'Your weigh-ins say $pace a week: $count weeks';
+  }
+
+  @override
+  String etaBasis(String kcal, int percent) {
+    return 'Based on a balance of $kcal kcal/day and your consistency of $percent %.';
+  }
+
+  @override
+  String etaBasisLift(String source, int percent) {
+    return 'Based on $source and your consistency of $percent %.';
+  }
+
+  @override
+  String etaBasisFitness(int done, int total) {
+    return '$done of $total weeks done (2+ strength sessions and 3+ active days, the WHO minimum).';
+  }
+
+  @override
+  String get etaNeedWeighIns =>
+      'Log your weight once a week to compare the plan with your real pace.';
+
+  @override
+  String get consistency => 'Consistency';
+
+  @override
+  String get last4Weeks => 'Last 4 weeks';
+
+  @override
+  String streakLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sessions in a row',
+      one: '1 session in a row',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thisWeekLabel(int done, int planned) {
+    return 'This week: $done of $planned sessions';
+  }
+
+  @override
+  String get bodyWeightTitle => 'Body weight';
+
+  @override
+  String get logWeight => 'Log weight';
+
+  @override
+  String get logWeightTitle => 'Today\'s weight';
+
+  @override
+  String get weightLogged => 'Weight saved';
+
+  @override
+  String get projectionLegend => 'Forecast';
+
+  @override
+  String get loggedLegend => 'Your weigh-ins';
+
+  @override
+  String get strengthForecast => 'Strength forecast';
+
+  @override
+  String inWeeks(int count) {
+    return 'In $count weeks';
+  }
+
+  @override
+  String get fromYourHistory => 'your own logged sets';
+
+  @override
+  String get fromTypical => 'typical progress for your level';
+
+  @override
+  String get weeklyStatus => 'This week';
+
+  @override
+  String get statusProgressing => 'Progressing';
+
+  @override
+  String get statusStalled => 'Stalled';
+
+  @override
+  String get statusOvertraining => 'Overtraining risk';
+
+  @override
+  String get predictionsNote =>
+      'Predictions are population estimates shown as ranges; they get closer to you the more you log.';
+
+  @override
+  String get noLiftData => 'Log a session to see your strength forecast.';
 }

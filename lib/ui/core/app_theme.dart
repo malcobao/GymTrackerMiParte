@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// The app's design system: one seed colour generates every colour (Material
@@ -45,11 +46,21 @@ abstract final class AppTheme {
         centerTitle: false,
         backgroundColor: scheme.surface,
         scrolledUnderElevation: 2,
-        titleTextStyle: TextStyle(
-          fontSize: 22,
-          fontWeight: FontWeight.w600,
-          color: scheme.onSurface,
-        ),
+        // Same font as the rest of the text (from the platform typography).
+        titleTextStyle: Typography.material2021(platform: defaultTargetPlatform)
+            .englishLike
+            .titleLarge!
+            .merge(
+              (brightness == Brightness.dark
+                      ? Typography.material2021().white
+                      : Typography.material2021().black)
+                  .titleLarge,
+            )
+            .copyWith(
+              fontSize: 22,
+              fontWeight: FontWeight.w600,
+              color: scheme.onSurface,
+            ),
       ),
       cardTheme: CardThemeData(
         elevation: 0,

@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../core/labels.dart';
 
-/// The frame around the four tabs: a bottom navigation bar on phones and a
+/// The frame around the five tabs: a bottom navigation bar on phones and a
 /// side rail on wide screens (tablet / browser).
 class AppShell extends StatelessWidget {
   const AppShell({required this.shell, super.key});
@@ -17,6 +17,7 @@ class AppShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final items = [
+      (Icons.auto_awesome_outlined, Icons.auto_awesome, l10n.navCoach),
       (Icons.fitness_center_outlined, Icons.fitness_center, l10n.navRoutines),
       (Icons.insights_outlined, Icons.insights, l10n.navStatistics),
       (Icons.table_chart_outlined, Icons.table_chart, l10n.navReports),

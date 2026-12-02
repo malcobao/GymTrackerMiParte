@@ -1149,4 +1149,575 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get navCoach => 'Coach';
+
+  @override
+  String get coachToday => 'Hoy';
+
+  @override
+  String get coachCalendar => 'Calendario';
+
+  @override
+  String get coachProgress => 'Progreso';
+
+  @override
+  String get coachPlan => 'Plan';
+
+  @override
+  String get coachNeedsProfile =>
+      'Responde el cuestionario de entrenamiento para que el coach arme tu plan.';
+
+  @override
+  String get coachNoPlanTitle => 'Tu plan personalizado';
+
+  @override
+  String get coachNoPlanText =>
+      'El coach combina tu horario, sueño, pasos, lesiones, fuerza y objetivo en un plan semanal basado en ciencia, con series, repeticiones y pesos.';
+
+  @override
+  String get generatePlan => 'Generar mi plan';
+
+  @override
+  String get regeneratePlan => 'Generar un plan nuevo';
+
+  @override
+  String get planPreviewTitle => 'Tu nuevo plan';
+
+  @override
+  String get usePlan => 'Usar este plan';
+
+  @override
+  String get replacePlanTitle => '¿Reemplazar tu plan actual?';
+
+  @override
+  String get replacePlanMessage =>
+      'Sus rutinas se archivan; se conservan tu historial, calendario y estadísticas.';
+
+  @override
+  String get replace => 'Reemplazar';
+
+  @override
+  String get planSaved => 'Tu plan está listo. ¡Vamos!';
+
+  @override
+  String get yourProfile => 'Tu perfil';
+
+  @override
+  String classLabel(String level, String time, String fatigue) {
+    return '$level con $time y $fatigue';
+  }
+
+  @override
+  String get timeLow => 'poco tiempo';
+
+  @override
+  String get timeMedium => 'tiempo moderado';
+
+  @override
+  String get timeHigh => 'mucho tiempo';
+
+  @override
+  String get fatigueLow => 'poco cansancio';
+
+  @override
+  String get fatigueMedium => 'cansancio moderado';
+
+  @override
+  String get fatigueHigh => 'mucho cansancio';
+
+  @override
+  String get splitFullBody => 'Cuerpo completo';
+
+  @override
+  String get splitUpperLower => 'Torso / pierna';
+
+  @override
+  String get splitPpl => 'Empuje / tirón / pierna';
+
+  @override
+  String get splitPplUpperLower => 'Empuje / tirón / pierna + torso / pierna';
+
+  @override
+  String daysPerWeek(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count días por semana',
+      one: '1 día por semana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dayFullBody => 'Cuerpo completo';
+
+  @override
+  String get dayUpper => 'Torso';
+
+  @override
+  String get dayLower => 'Pierna';
+
+  @override
+  String get dayPush => 'Empuje';
+
+  @override
+  String get dayPull => 'Tirón';
+
+  @override
+  String get dayLegs => 'Piernas';
+
+  @override
+  String get bodyweight => 'Peso corporal';
+
+  @override
+  String get startLight => 'Empieza liviano';
+
+  @override
+  String restSeconds(int seconds) {
+    return 'Descanso $seconds s';
+  }
+
+  @override
+  String cautionArea(String area) {
+    return 'Cuidado: $area';
+  }
+
+  @override
+  String stepsGoal(String steps) {
+    return 'Camina $steps pasos';
+  }
+
+  @override
+  String get yourWeek => 'Tu semana';
+
+  @override
+  String get strengthSessions => 'Sesiones de fuerza';
+
+  @override
+  String get cardioSessions => 'Cardio y deportes';
+
+  @override
+  String get energyTitle => 'Energía (estimación)';
+
+  @override
+  String get maintenanceKcal => 'Mantenimiento';
+
+  @override
+  String get targetKcal => 'Ingesta sugerida';
+
+  @override
+  String get proteinLabel => 'Proteína';
+
+  @override
+  String kcalPerDay(String value) {
+    return '$value kcal/día';
+  }
+
+  @override
+  String gramsPerDay(String value) {
+    return '$value g/día';
+  }
+
+  @override
+  String balanceDeficit(String value) {
+    return 'Déficit de $value kcal/día';
+  }
+
+  @override
+  String balanceSurplus(String value) {
+    return 'Superávit de $value kcal/día';
+  }
+
+  @override
+  String get balanceMaintain => 'Calorías de mantenimiento';
+
+  @override
+  String get whyThisPlan => 'Por qué este plan';
+
+  @override
+  String get disclaimer =>
+      'Son estimaciones para adultos sanos, no consejo médico ni nutricional. Si tienes una condición de salud, consulta a un profesional.';
+
+  @override
+  String reasonFrequency(int days) {
+    return '$days días de fuerza: cada músculo se entrena unas dos veces por semana, lo que da más músculo que una sola vez.';
+  }
+
+  @override
+  String get reasonFatigueReduced =>
+      'Un día menos de los que tienes disponibles: con poco sueño o jornadas largas, el límite es la recuperación.';
+
+  @override
+  String reasonLevelCap(int days) {
+    return '$days días es lo adecuado para tu nivel; más sumaría cansancio más rápido que resultados.';
+  }
+
+  @override
+  String get reasonTime =>
+      'Sesiones cortas: los ejercicios más importantes van primero, así no se pierde lo esencial.';
+
+  @override
+  String get reasonRepsStrength =>
+      'Series pesadas de 4 a 6 repeticiones en los básicos desarrollan fuerza; 8 a 10 en los accesorios.';
+
+  @override
+  String get reasonRepsMuscle =>
+      '6 a 10 repeticiones en los básicos y 10 a 15 en los accesorios: el músculo crece con un rango amplio de cargas si las series terminan cerca del fallo.';
+
+  @override
+  String get reasonRepsFatLoss =>
+      '8 a 15 repeticiones con descansos cortos: conservas músculo mientras comes menos y trabajas más por minuto.';
+
+  @override
+  String get reasonRepsGeneral =>
+      '8 a 15 repeticiones con pesos moderados: seguro, efectivo y fácil de recuperar.';
+
+  @override
+  String get reasonStartingWeights =>
+      'Los pesos iniciales salen de tus levantamientos, dejando 2 o 3 repeticiones en reserva; los accesorios empiezan en un peso medio-bajo. Márcalos como muy livianos o muy pesados y la próxima sesión se ajusta.';
+
+  @override
+  String get reasonCalibration =>
+      'Todavía no calibraste: empieza liviano (un peso que podrías levantar 3 veces más) y los pesos que registres serán tu base.';
+
+  @override
+  String get reasonProgression =>
+      'Doble progresión: cuando llegas al máximo del rango de repeticiones en todas las series, el peso sube un escalón.';
+
+  @override
+  String reasonInjuryAvoided(String area) {
+    return 'Se reemplazaron o quitaron los ejercicios que cargan: $area.';
+  }
+
+  @override
+  String reasonInjuryCaution(String area) {
+    return 'Lesión leve ($area): esos ejercicios se mantienen, marcados con un aviso. Detente si duele.';
+  }
+
+  @override
+  String reasonSteps(String current, String target) {
+    return 'Pasos: de $current a $target por día. El beneficio se estabiliza alrededor de 8.000 a 10.000 diarios antes de los 60 años y de 6.000 a 8.000 desde los 60.';
+  }
+
+  @override
+  String reasonCardio(int minutes) {
+    return '$minutes min de cardio por semana con las actividades que te gustan; junto con tus pasos suma hacia los 150 a 300 min semanales de actividad que necesita un adulto.';
+  }
+
+  @override
+  String get reasonEnergy =>
+      'Calorías: gasto en reposo (Mifflin–St Jeor) más tus pasos, trabajo y entrenamiento. El pronóstico de peso se recalcula cada semana a medida que cambia tu peso.';
+
+  @override
+  String get reasonProtein =>
+      'Una proteína de alrededor de 1,6 g por kg al día apoya el músculo que ganas entrenando.';
+
+  @override
+  String get quote0 => 'Pequeños pasos cada día suman grandes cambios.';
+
+  @override
+  String get quote1 =>
+      'No tienes que ser grande para empezar, pero tienes que empezar para ser grande.';
+
+  @override
+  String get quote2 => 'El mejor entrenamiento es el que de verdad haces.';
+
+  @override
+  String get quote3 => 'La constancia le gana a la intensidad.';
+
+  @override
+  String get quote4 =>
+      'Tu yo del futuro te está mirando. Hazlo sentir orgulloso.';
+
+  @override
+  String get quote5 => 'Una repetición más. Un día más. Un paso más.';
+
+  @override
+  String get quote6 => 'Progreso, no perfección.';
+
+  @override
+  String get quote7 => 'La fuerza se construye una sesión a la vez.';
+
+  @override
+  String get quote8 => 'Descansa cuando lo necesites, pero nunca abandones.';
+
+  @override
+  String get quote9 =>
+      'Disciplina es elegir lo que más quieres por sobre lo que quieres ahora.';
+
+  @override
+  String get quote10 => 'Todo experto fue alguna vez principiante.';
+
+  @override
+  String get quote11 => 'Preséntate hoy. Mañana te lo agradecerá.';
+
+  @override
+  String get quote12 =>
+      'La motivación te pone en marcha; el hábito te mantiene.';
+
+  @override
+  String get quote13 => 'Lo más difícil es cruzar la puerta.';
+
+  @override
+  String get quote14 => 'Tu única competencia es quien eras ayer.';
+
+  @override
+  String get quote15 => 'Un día perdido es una pausa, no el final.';
+
+  @override
+  String get quote16 => 'Enamórate del proceso y los resultados llegarán.';
+
+  @override
+  String get quote17 => 'Suda ahora, sonríe después.';
+
+  @override
+  String get quote18 => 'Eres más fuerte que tus excusas.';
+
+  @override
+  String get quote19 => 'Hoy cuenta. Haz que sea un buen día.';
+
+  @override
+  String todaySession(String title) {
+    return 'Hoy: $title';
+  }
+
+  @override
+  String get restDay => 'Día de descanso';
+
+  @override
+  String get restDayText =>
+      'La recuperación es parte del plan. Cumple tus pasos y vuelve más fuerte.';
+
+  @override
+  String nextSession(String day, String title) {
+    return 'Próxima: $day · $title';
+  }
+
+  @override
+  String exercisesDone(int done, int total) {
+    return '$done de $total hechos';
+  }
+
+  @override
+  String get markDone => 'Marcar como hecho';
+
+  @override
+  String get undo => 'Deshacer';
+
+  @override
+  String get setsLabel => 'Series';
+
+  @override
+  String get howDidItFeel => '¿Cómo se sintió el peso?';
+
+  @override
+  String get feedbackTooLight => 'Muy liviano';
+
+  @override
+  String get feedbackOk => 'Bien';
+
+  @override
+  String get feedbackTooHeavy => 'Muy pesado';
+
+  @override
+  String nextTargetHint(int reps) {
+    return 'Llega a $reps repeticiones en cada serie y la próxima vez sube el peso.';
+  }
+
+  @override
+  String get startLightHint =>
+      'Elige un peso que podrías levantar 3 veces más; será tu punto de partida.';
+
+  @override
+  String get weightUpBadge => '¡Más peso!';
+
+  @override
+  String get cardioBonus => 'Bonus';
+
+  @override
+  String get didntGo => 'Hoy no fui';
+
+  @override
+  String get didntGoTitle => '¿Marcar hoy como no entrenado?';
+
+  @override
+  String get didntGoMessage => 'Se quitará lo que marcaste hoy.';
+
+  @override
+  String get missedToday =>
+      'Hoy quedó como no entrenado. Pasa: mañana es una nueva oportunidad.';
+
+  @override
+  String get iDidTrain => 'Sí entrené';
+
+  @override
+  String get openWorkout => 'Registro detallado';
+
+  @override
+  String get sessionComplete => '¡Excelente! Sesión completa.';
+
+  @override
+  String get legendHappy => 'Todo hecho o más peso';
+
+  @override
+  String get legendNeutral => 'En parte';
+
+  @override
+  String get legendSad => 'No fue';
+
+  @override
+  String get legendBonus => 'Bonus de cardio';
+
+  @override
+  String get nothingRecorded => 'Sin registros';
+
+  @override
+  String get plannedLabel => 'Planificado';
+
+  @override
+  String get previousMonth => 'Mes anterior';
+
+  @override
+  String get nextMonth => 'Mes siguiente';
+
+  @override
+  String goalTargetWeight(String weight) {
+    return 'Objetivo: llegar a $weight';
+  }
+
+  @override
+  String goalTargetLift(String lift, String weight) {
+    return 'Objetivo: $lift en $weight';
+  }
+
+  @override
+  String goalFitnessWeeks(int count) {
+    return 'Objetivo: $count semanas activas';
+  }
+
+  @override
+  String get etaIfYouKeep => 'Si sigues así, llegarás en';
+
+  @override
+  String etaWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '≈ $count semanas',
+      one: '≈ 1 semana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String etaDate(String date) {
+    return 'hacia el $date';
+  }
+
+  @override
+  String get etaReached => '¡Objetivo cumplido! Es hora de uno nuevo.';
+
+  @override
+  String get etaUnknown =>
+      'A este ritmo el objetivo está a más de 3 años. Ayudaría sumar pasos o una sesión más.';
+
+  @override
+  String etaRealPace(String pace, int count) {
+    return 'Tus pesajes dicen $pace por semana: $count semanas';
+  }
+
+  @override
+  String etaBasis(String kcal, int percent) {
+    return 'Según un balance de $kcal kcal/día y tu constancia de $percent %.';
+  }
+
+  @override
+  String etaBasisLift(String source, int percent) {
+    return 'Según $source y tu constancia de $percent %.';
+  }
+
+  @override
+  String etaBasisFitness(int done, int total) {
+    return '$done de $total semanas cumplidas (2 o más sesiones de fuerza y 3 o más días activos, el mínimo de la OMS).';
+  }
+
+  @override
+  String get etaNeedWeighIns =>
+      'Registra tu peso una vez por semana para comparar el plan con tu ritmo real.';
+
+  @override
+  String get consistency => 'Constancia';
+
+  @override
+  String get last4Weeks => 'Últimas 4 semanas';
+
+  @override
+  String streakLabel(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sesiones seguidas',
+      one: '1 sesión seguida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String thisWeekLabel(int done, int planned) {
+    return 'Esta semana: $done de $planned sesiones';
+  }
+
+  @override
+  String get bodyWeightTitle => 'Peso corporal';
+
+  @override
+  String get logWeight => 'Registrar peso';
+
+  @override
+  String get logWeightTitle => 'Peso de hoy';
+
+  @override
+  String get weightLogged => 'Peso guardado';
+
+  @override
+  String get projectionLegend => 'Pronóstico';
+
+  @override
+  String get loggedLegend => 'Tus pesajes';
+
+  @override
+  String get strengthForecast => 'Pronóstico de fuerza';
+
+  @override
+  String inWeeks(int count) {
+    return 'En $count semanas';
+  }
+
+  @override
+  String get fromYourHistory => 'tus series registradas';
+
+  @override
+  String get fromTypical => 'el progreso típico de tu nivel';
+
+  @override
+  String get weeklyStatus => 'Esta semana';
+
+  @override
+  String get statusProgressing => 'Progresando';
+
+  @override
+  String get statusStalled => 'Estancado';
+
+  @override
+  String get statusOvertraining => 'Riesgo de sobreentrenamiento';
+
+  @override
+  String get predictionsNote =>
+      'Las predicciones son estimaciones poblacionales con un rango; se acercan más a ti cuanto más registras.';
+
+  @override
+  String get noLiftData =>
+      'Registra una sesión para ver tu pronóstico de fuerza.';
 }

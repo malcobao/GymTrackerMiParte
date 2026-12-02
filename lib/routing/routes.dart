@@ -4,8 +4,9 @@ abstract final class Routes {
   static const startupError = '/error';
   static const onboarding = '/onboarding';
 
-  // The four tabs of the bottom navigation bar.
-  static const routines = '/';
+  // The tabs of the bottom navigation bar.
+  static const coach = '/';
+  static const routines = '/routines';
   static const statistics = '/statistics';
   static const reports = '/reports';
   static const settings = '/settings';
@@ -15,6 +16,7 @@ abstract final class Routes {
   /// The questionnaire for the AI features, and a beginner's calibration.
   static const trainingProfile = '/training-profile';
   static const calibration = '/calibration';
+  static const planPreview = '/coach/preview';
 
   static const routinePattern = '/routines/:routineId';
   static const workoutPattern = '/routines/:routineId/workout';

@@ -25,6 +25,8 @@ void main() {
     bool withProfile = true,
     bool withSampleData = false,
     String language = 'en',
+    bool onRoutines = true,
+    DateTime? now,
   }) async {
     SharedPreferences.setMockInitialValues({'language': language});
     final prefs = await SharedPreferences.getInstance();
@@ -39,11 +41,24 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MultiProvider(
-        providers: appProviders(db, prefs),
+        providers: appProviders(
+          db,
+          prefs,
+          clock: now == null ? null : () => now,
+        ),
         child: const GymTrackerApp(),
       ),
     );
     await tester.pumpAndSettle();
+    // The app opens on the Coach tab; most tests are about the routines.
+    final routinesTab = find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.text(language == 'es' ? 'Rutinas' : 'Routines'),
+    );
+    if (onRoutines && routinesTab.evaluate().isNotEmpty) {
+      await tester.tap(routinesTab);
+      await tester.pumpAndSettle();
+    }
   }
 
   testWidgets('first launch: onboarding validates live, then opens the app', (

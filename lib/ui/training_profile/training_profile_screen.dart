@@ -114,8 +114,7 @@ class _TrainingProfileScreenState extends State<TrainingProfileScreen> {
     if (error == null) _close();
   }
 
-  void _close() =>
-      context.canPop() ? context.pop() : context.go(Routes.routines);
+  void _close() => context.canPop() ? context.pop() : context.go(Routes.coach);
 
   @override
   Widget build(BuildContext context) {

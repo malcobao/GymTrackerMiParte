@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../ui/coach/coach_screen.dart';
+import '../ui/coach/plan_preview_screen.dart';
 import '../ui/core/app_theme.dart';
 import '../ui/core/labels.dart';
 import '../ui/core/view_models/session_controller.dart';
@@ -21,7 +23,7 @@ import 'routes.dart';
 /// Builds the router. It re-checks [redirect] whenever [session] changes:
 /// no profile → onboarding; profile saved → the app.
 GoRouter createRouter(SessionController session) => GoRouter(
-  initialLocation: Routes.routines,
+  initialLocation: Routes.coach,
   refreshListenable: session,
   redirect: (context, state) => redirect(session.status, state.matchedLocation),
   routes: [
@@ -43,10 +45,15 @@ GoRouter createRouter(SessionController session) => GoRouter(
       pageBuilder: (_, state) =>
           _fade(state, const ProfileFormScreen(isOnboarding: true)),
     ),
-    // The four tabs; each keeps its own navigation stack.
+    // The tabs; each keeps its own navigation stack.
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => AppShell(shell: shell),
       branches: [
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: Routes.coach, builder: (_, _) => const CoachScreen()),
+          ],
+        ),
         StatefulShellBranch(
           routes: [
             GoRoute(
@@ -103,6 +110,10 @@ GoRouter createRouter(SessionController session) => GoRouter(
       pageBuilder: (_, state) => _slide(state, const TrainingProfileScreen()),
     ),
     GoRoute(
+      path: Routes.planPreview,
+      pageBuilder: (_, state) => _slide(state, const PlanPreviewScreen()),
+    ),
+    GoRoute(
       path: Routes.calibration,
       pageBuilder: (_, state) => _slide(state, const CalibrationScreen()),
     ),
@@ -140,7 +151,7 @@ String? redirect(SessionStatus status, String location) {
             Routes.onboarding,
             Routes.startupError,
           }.contains(location)
-          ? Routes.routines
+          ? Routes.coach
           : null,
   };
 }

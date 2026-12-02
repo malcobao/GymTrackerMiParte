@@ -115,7 +115,7 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
       // First launch: continue with the training questionnaire ("Later"
       // goes to the app; a reminder stays on Routines).
       router
-        ..go(Routes.routines)
+        ..go(Routes.coach)
         ..push(Routes.trainingProfile);
       return;
     }

@@ -83,6 +83,52 @@ table(s) next to these and a step to `TrainingStep` in the questionnaire;
 the routine generator writes `source = 'estimated'` baselines for accessory
 exercises and reads `feedback`.
 
+## Coach: plan, daily tracking and progress (version 3)
+
+```text
+exercise_catalog (1) ──< exercise_load_references >── movements   (lookup, 26 exercises)
+exercise_catalog (1) ──< exercise_contraindications                (body areas it loads)
+profile (1) ──< training_plans (1) ──< plan_days (1) ──< plan_exercises
+                training_plans (1) ──< plan_reasons
+                plan_days >── routines        plan_exercises >── exercises, exercise_catalog
+profile (1) ──< daily_checkins (1) ──< checkin_items (1) ──< workout_sets
+profile (1) ──< body_weight_logs
+```
+
+| Table | What one row is | Key columns |
+| --- | --- | --- |
+| `exercise_catalog` | Lookup: an exercise the generator can prescribe | `code` PK, slot (squat, hinge, horizontal push…), muscle group, equipment, kind, `increment_kg` |
+| `exercise_load_references` | How to estimate its starting weight | PK (`exercise_code`, `movement_code`), `priority`, `ratio` (1RM ≈ ratio × 1RM of the baseline movement) |
+| `exercise_contraindications` | A body area the exercise loads | PK (`exercise_code`, `body_area`) |
+| `training_plans` | A generated plan; one active, old ones archived | goal, split, classification (+ classifier), daily steps target, BMR / maintenance / target kcal, protein, start and target weight, `starts_on`, `archived_on` |
+| `plan_reasons` | Why the plan is the way it is (shown with sources) | PK (`plan_id`, `position`), `code`, `args` (JSON) |
+| `plan_days` | A strength or cardio day of the week | `plan_id`, `weekday`, kind, day type, `routine_id` → routines (strength), activity + minutes (cardio) |
+| `plan_exercises` | A prescription | `plan_day_id`, `exercise_id` → exercises, catalog code, sets, reps min–max, rest, `target_weight_kg` (moves with progression), caution area |
+| `daily_checkins` | A day the user ticked something or said "I didn't go" | UNIQUE (`profile_id`, `day`), `skipped`, `steps_done` |
+| `checkin_items` | A ticked exercise (what was lifted, how it felt) or cardio | `checkin_id`, `plan_exercise_id` **or** `plan_day_id`, sets, reps, weight, feedback, `weight_up`, `previous_target_kg` |
+| `body_weight_logs` | A weigh-in | PK (`profile_id`, `day`), `weight_kg` |
+
+`workout_sets` gets a nullable `checkin_item_id` (→ `checkin_items`, ON DELETE
+CASCADE): sets logged from the checklist point to their item, so unticking it
+removes exactly those sets. Sets logged by hand keep NULL.
+
+Why it is shaped this way:
+
+* **The plan reuses the original tables.** Each strength day is a real
+  routine with real exercises, and ticking an exercise writes real
+  `workout_sets`. The existing workout screen, statistics and reports work
+  with the plan without any change.
+* **Plans are archived, never deleted**, so the calendar of past weeks keeps
+  the plan that applied on each day (`starts_on` / `archived_on`).
+* **What was prescribed vs. what was done**: `plan_exercises` holds the
+  target (it moves: double progression and "too light / too heavy");
+  `checkin_items` holds what happened, including the previous target so an
+  untick restores it exactly.
+* **Faces are calculated, not stored** (`DayOutcome` in `domain/coach/predictions.dart`).
+* Catalog, references and contraindications are lookup tables (not code
+  only), so the database can explain every recommendation; a test checks
+  they match the Dart catalog.
+
 ## Migrations
 
 `AppDatabase.migrations` maps each version to its SQL. A new install runs

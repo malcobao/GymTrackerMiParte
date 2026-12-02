@@ -14,10 +14,22 @@ Spanish.
   records; filters, grouping, sorting, totals, copy as CSV.
 - **Settings**: profile, language, light/dark theme, accent colour, kg/lb,
   database row counts, load sample data, delete all data.
+- **Coach** (AI): a personalised weekly plan with sets, reps and weights
+  (and why, with scientific sources), a daily checklist with "too light /
+  too heavy" and "I didn't go", a calendar of faces, and live predictions
+  ("at this pace you reach your goal in ~N weeks"), with a motivational
+  phrase each time the app opens.
 - **Training profile** (data for the AI features): work schedule, sleep,
   daily steps, training days and minutes, experience, injuries, preferred
   sports/cardio, and strength (typed lifts, or a calibration session for
   beginners).
+
+| Today | Calendar | Progress | Plan |
+| --- | --- | --- | --- |
+| ![](docs/screenshots/en_1_today.png) | ![](docs/screenshots/en_2_calendar.png) | ![](docs/screenshots/en_3_progress.png) | ![](docs/screenshots/en_4_plan.png) |
+
+How the goals onboarding and the classifier (built in the other repository)
+plug in: [`docs/INTEGRATION.md`](docs/INTEGRATION.md).
 
 Database design, integrity rules and where each CRUD operation lives:
 [`docs/DATABASE.md`](docs/DATABASE.md). Decisions: [`docs/DECISIONS.md`](docs/DECISIONS.md).
@@ -71,8 +83,9 @@ lib/
     errors/      database errors → app errors
   domain/        models, validation, progress, statistics, reports (pure Dart)
     ai/          user data encoded as numbers for classification/prediction
+    coach/       plan generator, energy model, predictions, contracts for steps 2–3
   l10n/          English / Spanish texts
-  routing/       paths and router (bottom navigation with 4 tabs)
+  routing/       paths and router (bottom navigation with 5 tabs)
   ui/            one folder per feature: screen + view model
     core/        theme (design system), labels, shared widgets, charts
 test/            data (SQLite), domain, ui (end-to-end widget tests)

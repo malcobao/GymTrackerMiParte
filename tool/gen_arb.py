@@ -459,6 +459,234 @@ k('tpSaved', 'Training profile saved', 'Perfil de entrenamiento guardado')
 k('injuryCount', '{count, plural, =0{No injuries} =1{1 injury} other{{count} injuries}}',
   '{count, plural, =0{Sin lesiones} =1{1 lesión} other{{count} lesiones}}', {'count': I})
 
+# coach (plan, daily tracking, calendar, progress)
+k('navCoach', 'Coach', 'Coach')
+k('coachToday', 'Today', 'Hoy')
+k('coachCalendar', 'Calendar', 'Calendario')
+k('coachProgress', 'Progress', 'Progreso')
+k('coachPlan', 'Plan', 'Plan')
+k('coachNeedsProfile',
+  'Answer the training questionnaire so the coach can build your plan.',
+  'Responde el cuestionario de entrenamiento para que el coach arme tu plan.')
+k('coachNoPlanTitle', 'Your personalised plan', 'Tu plan personalizado')
+k('coachNoPlanText',
+  'The coach combines your schedule, sleep, steps, injuries, strength and goal into a science-based weekly plan with sets, reps and weights.',
+  'El coach combina tu horario, sueño, pasos, lesiones, fuerza y objetivo en un plan semanal basado en ciencia, con series, repeticiones y pesos.')
+k('generatePlan', 'Generate my plan', 'Generar mi plan')
+k('regeneratePlan', 'Generate a new plan', 'Generar un plan nuevo')
+k('planPreviewTitle', 'Your new plan', 'Tu nuevo plan')
+k('usePlan', 'Use this plan', 'Usar este plan')
+k('replacePlanTitle', 'Replace your current plan?', '¿Reemplazar tu plan actual?')
+k('replacePlanMessage',
+  'Its routines are archived; your history, calendar and statistics are kept.',
+  'Sus rutinas se archivan; se conservan tu historial, calendario y estadísticas.')
+k('replace', 'Replace', 'Reemplazar')
+k('planSaved', "Your plan is ready. Let's go!", 'Tu plan está listo. ¡Vamos!')
+k('yourProfile', 'Your profile', 'Tu perfil')
+k('classLabel', '{level} with {time} and {fatigue}', '{level} con {time} y {fatigue}',
+  {'level': T, 'time': T, 'fatigue': T})
+k('timeLow', 'little time', 'poco tiempo')
+k('timeMedium', 'some time', 'tiempo moderado')
+k('timeHigh', 'plenty of time', 'mucho tiempo')
+k('fatigueLow', 'low fatigue', 'poco cansancio')
+k('fatigueMedium', 'moderate fatigue', 'cansancio moderado')
+k('fatigueHigh', 'high fatigue', 'mucho cansancio')
+k('splitFullBody', 'Full body', 'Cuerpo completo')
+k('splitUpperLower', 'Upper / lower', 'Torso / pierna')
+k('splitPpl', 'Push / pull / legs', 'Empuje / tirón / pierna')
+k('splitPplUpperLower', 'Push / pull / legs + upper / lower',
+  'Empuje / tirón / pierna + torso / pierna')
+k('daysPerWeek', '{count, plural, =1{1 day a week} other{{count} days a week}}',
+  '{count, plural, =1{1 día por semana} other{{count} días por semana}}', {'count': I})
+k('dayFullBody', 'Full body', 'Cuerpo completo')
+k('dayUpper', 'Upper', 'Torso')
+k('dayLower', 'Lower', 'Pierna')
+k('dayPush', 'Push', 'Empuje')
+k('dayPull', 'Pull', 'Tirón')
+k('dayLegs', 'Legs', 'Piernas')
+k('bodyweight', 'Bodyweight', 'Peso corporal')
+k('startLight', 'Start light', 'Empieza liviano')
+k('restSeconds', 'Rest {seconds} s', 'Descanso {seconds} s', {'seconds': I})
+k('cautionArea', 'Take care: {area}', 'Cuidado: {area}', {'area': T})
+k('stepsGoal', 'Walk {steps} steps', 'Camina {steps} pasos', {'steps': T})
+k('yourWeek', 'Your week', 'Tu semana')
+k('strengthSessions', 'Strength sessions', 'Sesiones de fuerza')
+k('cardioSessions', 'Cardio and sports', 'Cardio y deportes')
+k('energyTitle', 'Energy (estimate)', 'Energía (estimación)')
+k('maintenanceKcal', 'Maintenance', 'Mantenimiento')
+k('targetKcal', 'Suggested intake', 'Ingesta sugerida')
+k('proteinLabel', 'Protein', 'Proteína')
+k('kcalPerDay', '{value} kcal/day', '{value} kcal/día', {'value': T})
+k('gramsPerDay', '{value} g/day', '{value} g/día', {'value': T})
+k('balanceDeficit', 'Deficit of {value} kcal/day', 'Déficit de {value} kcal/día', {'value': T})
+k('balanceSurplus', 'Surplus of {value} kcal/day', 'Superávit de {value} kcal/día', {'value': T})
+k('balanceMaintain', 'Maintenance calories', 'Calorías de mantenimiento')
+k('whyThisPlan', 'Why this plan', 'Por qué este plan')
+k('disclaimer',
+  'Estimates for healthy adults, not medical or nutritional advice. If you have a health condition, check with a professional.',
+  'Son estimaciones para adultos sanos, no consejo médico ni nutricional. Si tienes una condición de salud, consulta a un profesional.')
+k('reasonFrequency',
+  '{days} strength days: every muscle is trained about twice a week, which builds more muscle than once a week.',
+  '{days} días de fuerza: cada músculo se entrena unas dos veces por semana, lo que da más músculo que una sola vez.',
+  {'days': I})
+k('reasonFatigueReduced',
+  'One day less than you have available: with short sleep or long workdays, recovery is the limit.',
+  'Un día menos de los que tienes disponibles: con poco sueño o jornadas largas, el límite es la recuperación.')
+k('reasonLevelCap',
+  '{days} days is the right amount for your level; more would add fatigue faster than results.',
+  '{days} días es lo adecuado para tu nivel; más sumaría cansancio más rápido que resultados.',
+  {'days': I})
+k('reasonTime',
+  'Short sessions: the most important exercises go first, so nothing essential is cut.',
+  'Sesiones cortas: los ejercicios más importantes van primero, así no se pierde lo esencial.')
+k('reasonRepsStrength',
+  'Heavy sets of 4–6 reps on the big lifts build strength; 8–10 on accessories.',
+  'Series pesadas de 4 a 6 repeticiones en los básicos desarrollan fuerza; 8 a 10 en los accesorios.')
+k('reasonRepsMuscle',
+  '6–10 reps on compounds and 10–15 on accessories: muscle grows across a wide range of loads when sets end close to failure.',
+  '6 a 10 repeticiones en los básicos y 10 a 15 en los accesorios: el músculo crece con un rango amplio de cargas si las series terminan cerca del fallo.')
+k('reasonRepsFatLoss',
+  '8–15 reps with shorter rests: you keep your muscle while eating less and work more per minute.',
+  '8 a 15 repeticiones con descansos cortos: conservas músculo mientras comes menos y trabajas más por minuto.')
+k('reasonRepsGeneral',
+  '8–15 reps with moderate weights: safe, effective and easy to recover from.',
+  '8 a 15 repeticiones con pesos moderados: seguro, efectivo y fácil de recuperar.')
+k('reasonStartingWeights',
+  'Starting weights come from your lifts, leaving 2–3 reps in reserve; accessories start medium-low. Mark them too light or too heavy and the next session adjusts.',
+  'Los pesos iniciales salen de tus levantamientos, dejando 2 o 3 repeticiones en reserva; los accesorios empiezan en un peso medio-bajo. Márcalos como muy livianos o muy pesados y la próxima sesión se ajusta.')
+k('reasonCalibration',
+  "You haven't calibrated yet: start light (a weight you could lift 3 more times) and the weights you record become your baseline.",
+  'Todavía no calibraste: empieza liviano (un peso que podrías levantar 3 veces más) y los pesos que registres serán tu base.')
+k('reasonProgression',
+  'Double progression: when you reach the top of the rep range in every set, the weight goes up one step.',
+  'Doble progresión: cuando llegas al máximo del rango de repeticiones en todas las series, el peso sube un escalón.')
+k('reasonInjuryAvoided', 'Exercises that load your {area} were replaced or removed.',
+  'Se reemplazaron o quitaron los ejercicios que cargan: {area}.', {'area': T})
+k('reasonInjuryCaution',
+  'Mild injury ({area}): those exercises stay, marked with a warning. Stop if it hurts.',
+  'Lesión leve ({area}): esos ejercicios se mantienen, marcados con un aviso. Detente si duele.',
+  {'area': T})
+k('reasonSteps',
+  'Steps: from {current} to {target} a day. The benefit levels off around 8,000–10,000 a day under 60, and 6,000–8,000 from 60.',
+  'Pasos: de {current} a {target} por día. El beneficio se estabiliza alrededor de 8.000 a 10.000 diarios antes de los 60 años y de 6.000 a 8.000 desde los 60.',
+  {'current': T, 'target': T})
+k('reasonCardio',
+  '{minutes} min of cardio a week with the activities you enjoy; with your steps it adds up towards the 150–300 min of weekly activity adults need.',
+  '{minutes} min de cardio por semana con las actividades que te gustan; junto con tus pasos suma hacia los 150 a 300 min semanales de actividad que necesita un adulto.',
+  {'minutes': I})
+k('reasonEnergy',
+  'Calories: resting expenditure (Mifflin–St Jeor) plus your steps, work and training. The weight forecast is recalculated every week as your weight changes.',
+  'Calorías: gasto en reposo (Mifflin–St Jeor) más tus pasos, trabajo y entrenamiento. El pronóstico de peso se recalcula cada semana a medida que cambia tu peso.')
+k('reasonProtein', 'Protein around 1.6 g per kg a day supports the muscle you build training.',
+  'Una proteína de alrededor de 1,6 g por kg al día apoya el músculo que ganas entrenando.')
+# today
+for i, (en, es) in enumerate([
+    ('Small steps every day add up to big changes.', 'Pequeños pasos cada día suman grandes cambios.'),
+    ("You don't have to be great to start, but you have to start to be great.", 'No tienes que ser grande para empezar, pero tienes que empezar para ser grande.'),
+    ('The best workout is the one you actually do.', 'El mejor entrenamiento es el que de verdad haces.'),
+    ('Consistency beats intensity.', 'La constancia le gana a la intensidad.'),
+    ('Your future self is watching. Make them proud.', 'Tu yo del futuro te está mirando. Hazlo sentir orgulloso.'),
+    ('One more rep. One more day. One more step.', 'Una repetición más. Un día más. Un paso más.'),
+    ('Progress, not perfection.', 'Progreso, no perfección.'),
+    ('Strong is built one session at a time.', 'La fuerza se construye una sesión a la vez.'),
+    ('Rest when you need to, but never quit.', 'Descansa cuando lo necesites, pero nunca abandones.'),
+    ('Discipline is choosing what you want most over what you want now.', 'Disciplina es elegir lo que más quieres por sobre lo que quieres ahora.'),
+    ('Every expert was once a beginner.', 'Todo experto fue alguna vez principiante.'),
+    ('Show up today. Tomorrow will thank you.', 'Preséntate hoy. Mañana te lo agradecerá.'),
+    ('Motivation starts you; habit keeps you going.', 'La motivación te pone en marcha; el hábito te mantiene.'),
+    ('The hardest part is walking through the door.', 'Lo más difícil es cruzar la puerta.'),
+    ('Your only competition is who you were yesterday.', 'Tu única competencia es quien eras ayer.'),
+    ("A missed day is a pause, not the end.", 'Un día perdido es una pausa, no el final.'),
+    ('Fall in love with the process and the results will follow.', 'Enamórate del proceso y los resultados llegarán.'),
+    ('Sweat now, smile later.', 'Suda ahora, sonríe después.'),
+    ('You are stronger than your excuses.', 'Eres más fuerte que tus excusas.'),
+    ('Today counts. Make it a good one.', 'Hoy cuenta. Haz que sea un buen día.')]):
+    k('quote%d' % i, en, es)
+k('todaySession', 'Today: {title}', 'Hoy: {title}', {'title': T})
+k('restDay', 'Rest day', 'Día de descanso')
+k('restDayText', 'Recovery is part of the plan. Hit your steps and come back stronger.',
+  'La recuperación es parte del plan. Cumple tus pasos y vuelve más fuerte.')
+k('nextSession', 'Next: {day} · {title}', 'Próxima: {day} · {title}', {'day': T, 'title': T})
+k('exercisesDone', '{done} of {total} done', '{done} de {total} hechos', {'done': I, 'total': I})
+k('markDone', 'Mark as done', 'Marcar como hecho')
+k('undo', 'Undo', 'Deshacer')
+k('setsLabel', 'Sets', 'Series')
+k('howDidItFeel', 'How did the weight feel?', '¿Cómo se sintió el peso?')
+k('feedbackTooLight', 'Too light', 'Muy liviano')
+k('feedbackOk', 'Just right', 'Bien')
+k('feedbackTooHeavy', 'Too heavy', 'Muy pesado')
+k('nextTargetHint', 'Reach {reps} reps in every set and the weight goes up next time.',
+  'Llega a {reps} repeticiones en cada serie y la próxima vez sube el peso.', {'reps': I})
+k('startLightHint', 'Pick a weight you could lift 3 more times; it becomes your starting point.',
+  'Elige un peso que podrías levantar 3 veces más; será tu punto de partida.')
+k('weightUpBadge', 'More weight!', '¡Más peso!')
+k('cardioBonus', 'Bonus', 'Bonus')
+k('didntGo', "I didn't go today", 'Hoy no fui')
+k('didntGoTitle', 'Mark today as missed?', '¿Marcar hoy como no entrenado?')
+k('didntGoMessage', 'What you ticked today will be removed.', 'Se quitará lo que marcaste hoy.')
+k('missedToday', 'Today is marked as missed. It happens: tomorrow is a new chance.',
+  'Hoy quedó como no entrenado. Pasa: mañana es una nueva oportunidad.')
+k('iDidTrain', 'I did train', 'Sí entrené')
+k('openWorkout', 'Detailed log', 'Registro detallado')
+k('sessionComplete', 'Great job! Session complete.', '¡Excelente! Sesión completa.')
+# calendar
+k('legendHappy', 'All done or more weight', 'Todo hecho o más peso')
+k('legendNeutral', 'Partly done', 'En parte')
+k('legendSad', "Didn't go", 'No fue')
+k('legendBonus', 'Cardio bonus', 'Bonus de cardio')
+k('nothingRecorded', 'Nothing recorded', 'Sin registros')
+k('plannedLabel', 'Planned', 'Planificado')
+k('previousMonth', 'Previous month', 'Mes anterior')
+k('nextMonth', 'Next month', 'Mes siguiente')
+# progress
+k('goalTargetWeight', 'Goal: reach {weight}', 'Objetivo: llegar a {weight}', {'weight': T})
+k('goalTargetLift', 'Goal: {lift} at {weight}', 'Objetivo: {lift} en {weight}', {'lift': T, 'weight': T})
+k('goalFitnessWeeks', 'Goal: {count} active weeks', 'Objetivo: {count} semanas activas', {'count': I})
+k('etaIfYouKeep', "If you keep this pace, you'll get there in", 'Si sigues así, llegarás en')
+k('etaWeeks', '{count, plural, =1{≈ 1 week} other{≈ {count} weeks}}',
+  '{count, plural, =1{≈ 1 semana} other{≈ {count} semanas}}', {'count': I})
+k('etaDate', 'around {date}', 'hacia el {date}', {'date': T})
+k('etaReached', 'Goal reached! Time to set a new one.', '¡Objetivo cumplido! Es hora de uno nuevo.')
+k('etaUnknown',
+  'At this pace the goal is more than 3 years away. More steps or one more session would help.',
+  'A este ritmo el objetivo está a más de 3 años. Ayudaría sumar pasos o una sesión más.')
+k('etaRealPace', 'Your weigh-ins say {pace} a week: {count} weeks',
+  'Tus pesajes dicen {pace} por semana: {count} semanas', {'pace': T, 'count': I})
+k('etaBasis', 'Based on a balance of {kcal} kcal/day and your consistency of {percent} %.',
+  'Según un balance de {kcal} kcal/día y tu constancia de {percent} %.', {'kcal': T, 'percent': I})
+k('etaBasisLift', 'Based on {source} and your consistency of {percent} %.',
+  'Según {source} y tu constancia de {percent} %.', {'source': T, 'percent': I})
+k('etaBasisFitness',
+  '{done} of {total} weeks done (2+ strength sessions and 3+ active days, the WHO minimum).',
+  '{done} de {total} semanas cumplidas (2 o más sesiones de fuerza y 3 o más días activos, el mínimo de la OMS).',
+  {'done': I, 'total': I})
+k('etaNeedWeighIns', 'Log your weight once a week to compare the plan with your real pace.',
+  'Registra tu peso una vez por semana para comparar el plan con tu ritmo real.')
+k('consistency', 'Consistency', 'Constancia')
+k('last4Weeks', 'Last 4 weeks', 'Últimas 4 semanas')
+k('streakLabel', '{count, plural, =1{1 session in a row} other{{count} sessions in a row}}',
+  '{count, plural, =1{1 sesión seguida} other{{count} sesiones seguidas}}', {'count': I})
+k('thisWeekLabel', 'This week: {done} of {planned} sessions', 'Esta semana: {done} de {planned} sesiones',
+  {'done': I, 'planned': I})
+k('bodyWeightTitle', 'Body weight', 'Peso corporal')
+k('logWeight', 'Log weight', 'Registrar peso')
+k('logWeightTitle', "Today's weight", 'Peso de hoy')
+k('weightLogged', 'Weight saved', 'Peso guardado')
+k('projectionLegend', 'Forecast', 'Pronóstico')
+k('loggedLegend', 'Your weigh-ins', 'Tus pesajes')
+k('strengthForecast', 'Strength forecast', 'Pronóstico de fuerza')
+k('inWeeks', 'In {count} weeks', 'En {count} semanas', {'count': I})
+k('fromYourHistory', 'your own logged sets', 'tus series registradas')
+k('fromTypical', 'typical progress for your level', 'el progreso típico de tu nivel')
+k('weeklyStatus', 'This week', 'Esta semana')
+k('statusProgressing', 'Progressing', 'Progresando')
+k('statusStalled', 'Stalled', 'Estancado')
+k('statusOvertraining', 'Overtraining risk', 'Riesgo de sobreentrenamiento')
+k('predictionsNote',
+  'Predictions are population estimates shown as ranges; they get closer to you the more you log.',
+  'Las predicciones son estimaciones poblacionales con un rango; se acercan más a ti cuanto más registras.')
+k('noLiftData', 'Log a session to see your strength forecast.', 'Registra una sesión para ver tu pronóstico de fuerza.')
+
 en = {'@@locale': 'en'}
 es = {'@@locale': 'es'}
 for key, (e, s, ph) in S.items():

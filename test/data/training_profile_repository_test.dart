@@ -99,7 +99,16 @@ void main() {
       addTearDown(upgraded.close);
       expect(await upgraded.getVersion(), AppDatabase.version);
       for (final MapEntry(key: table, value: rows) in before.entries) {
-        expect(await upgraded.query(table), rows, reason: table);
+        // Later versions may add nullable columns: compare the old ones.
+        final after = await upgraded.query(table);
+        expect(
+          [
+            for (final (i, r) in after.indexed)
+              {for (final k in rows[i].keys) k: r[k]},
+          ],
+          rows,
+          reason: table,
+        );
       }
       final training = ok(
         await SqliteTrainingProfileRepository(upgraded).getTrainingProfile(),

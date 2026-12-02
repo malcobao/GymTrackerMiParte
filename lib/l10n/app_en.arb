@@ -581,5 +581,410 @@
         "type": "int"
       }
     }
-  }
+  },
+  "navCoach": "Coach",
+  "coachToday": "Today",
+  "coachCalendar": "Calendar",
+  "coachProgress": "Progress",
+  "coachPlan": "Plan",
+  "coachNeedsProfile": "Answer the training questionnaire so the coach can build your plan.",
+  "coachNoPlanTitle": "Your personalised plan",
+  "coachNoPlanText": "The coach combines your schedule, sleep, steps, injuries, strength and goal into a science-based weekly plan with sets, reps and weights.",
+  "generatePlan": "Generate my plan",
+  "regeneratePlan": "Generate a new plan",
+  "planPreviewTitle": "Your new plan",
+  "usePlan": "Use this plan",
+  "replacePlanTitle": "Replace your current plan?",
+  "replacePlanMessage": "Its routines are archived; your history, calendar and statistics are kept.",
+  "replace": "Replace",
+  "planSaved": "Your plan is ready. Let's go!",
+  "yourProfile": "Your profile",
+  "classLabel": "{level} with {time} and {fatigue}",
+  "@classLabel": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "fatigue": {
+        "type": "String"
+      }
+    }
+  },
+  "timeLow": "little time",
+  "timeMedium": "some time",
+  "timeHigh": "plenty of time",
+  "fatigueLow": "low fatigue",
+  "fatigueMedium": "moderate fatigue",
+  "fatigueHigh": "high fatigue",
+  "splitFullBody": "Full body",
+  "splitUpperLower": "Upper / lower",
+  "splitPpl": "Push / pull / legs",
+  "splitPplUpperLower": "Push / pull / legs + upper / lower",
+  "daysPerWeek": "{count, plural, =1{1 day a week} other{{count} days a week}}",
+  "@daysPerWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dayFullBody": "Full body",
+  "dayUpper": "Upper",
+  "dayLower": "Lower",
+  "dayPush": "Push",
+  "dayPull": "Pull",
+  "dayLegs": "Legs",
+  "bodyweight": "Bodyweight",
+  "startLight": "Start light",
+  "restSeconds": "Rest {seconds} s",
+  "@restSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "cautionArea": "Take care: {area}",
+  "@cautionArea": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "stepsGoal": "Walk {steps} steps",
+  "@stepsGoal": {
+    "placeholders": {
+      "steps": {
+        "type": "String"
+      }
+    }
+  },
+  "yourWeek": "Your week",
+  "strengthSessions": "Strength sessions",
+  "cardioSessions": "Cardio and sports",
+  "energyTitle": "Energy (estimate)",
+  "maintenanceKcal": "Maintenance",
+  "targetKcal": "Suggested intake",
+  "proteinLabel": "Protein",
+  "kcalPerDay": "{value} kcal/day",
+  "@kcalPerDay": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gramsPerDay": "{value} g/day",
+  "@gramsPerDay": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "balanceDeficit": "Deficit of {value} kcal/day",
+  "@balanceDeficit": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "balanceSurplus": "Surplus of {value} kcal/day",
+  "@balanceSurplus": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "balanceMaintain": "Maintenance calories",
+  "whyThisPlan": "Why this plan",
+  "disclaimer": "Estimates for healthy adults, not medical or nutritional advice. If you have a health condition, check with a professional.",
+  "reasonFrequency": "{days} strength days: every muscle is trained about twice a week, which builds more muscle than once a week.",
+  "@reasonFrequency": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reasonFatigueReduced": "One day less than you have available: with short sleep or long workdays, recovery is the limit.",
+  "reasonLevelCap": "{days} days is the right amount for your level; more would add fatigue faster than results.",
+  "@reasonLevelCap": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "reasonTime": "Short sessions: the most important exercises go first, so nothing essential is cut.",
+  "reasonRepsStrength": "Heavy sets of 4–6 reps on the big lifts build strength; 8–10 on accessories.",
+  "reasonRepsMuscle": "6–10 reps on compounds and 10–15 on accessories: muscle grows across a wide range of loads when sets end close to failure.",
+  "reasonRepsFatLoss": "8–15 reps with shorter rests: you keep your muscle while eating less and work more per minute.",
+  "reasonRepsGeneral": "8–15 reps with moderate weights: safe, effective and easy to recover from.",
+  "reasonStartingWeights": "Starting weights come from your lifts, leaving 2–3 reps in reserve; accessories start medium-low. Mark them too light or too heavy and the next session adjusts.",
+  "reasonCalibration": "You haven't calibrated yet: start light (a weight you could lift 3 more times) and the weights you record become your baseline.",
+  "reasonProgression": "Double progression: when you reach the top of the rep range in every set, the weight goes up one step.",
+  "reasonInjuryAvoided": "Exercises that load your {area} were replaced or removed.",
+  "@reasonInjuryAvoided": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonInjuryCaution": "Mild injury ({area}): those exercises stay, marked with a warning. Stop if it hurts.",
+  "@reasonInjuryCaution": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonSteps": "Steps: from {current} to {target} a day. The benefit levels off around 8,000–10,000 a day under 60, and 6,000–8,000 from 60.",
+  "@reasonSteps": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonCardio": "{minutes} min of cardio a week with the activities you enjoy; with your steps it adds up towards the 150–300 min of weekly activity adults need.",
+  "@reasonCardio": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "reasonEnergy": "Calories: resting expenditure (Mifflin–St Jeor) plus your steps, work and training. The weight forecast is recalculated every week as your weight changes.",
+  "reasonProtein": "Protein around 1.6 g per kg a day supports the muscle you build training.",
+  "quote0": "Small steps every day add up to big changes.",
+  "quote1": "You don't have to be great to start, but you have to start to be great.",
+  "quote2": "The best workout is the one you actually do.",
+  "quote3": "Consistency beats intensity.",
+  "quote4": "Your future self is watching. Make them proud.",
+  "quote5": "One more rep. One more day. One more step.",
+  "quote6": "Progress, not perfection.",
+  "quote7": "Strong is built one session at a time.",
+  "quote8": "Rest when you need to, but never quit.",
+  "quote9": "Discipline is choosing what you want most over what you want now.",
+  "quote10": "Every expert was once a beginner.",
+  "quote11": "Show up today. Tomorrow will thank you.",
+  "quote12": "Motivation starts you; habit keeps you going.",
+  "quote13": "The hardest part is walking through the door.",
+  "quote14": "Your only competition is who you were yesterday.",
+  "quote15": "A missed day is a pause, not the end.",
+  "quote16": "Fall in love with the process and the results will follow.",
+  "quote17": "Sweat now, smile later.",
+  "quote18": "You are stronger than your excuses.",
+  "quote19": "Today counts. Make it a good one.",
+  "todaySession": "Today: {title}",
+  "@todaySession": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "restDay": "Rest day",
+  "restDayText": "Recovery is part of the plan. Hit your steps and come back stronger.",
+  "nextSession": "Next: {day} · {title}",
+  "@nextSession": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "exercisesDone": "{done} of {total} done",
+  "@exercisesDone": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "markDone": "Mark as done",
+  "undo": "Undo",
+  "setsLabel": "Sets",
+  "howDidItFeel": "How did the weight feel?",
+  "feedbackTooLight": "Too light",
+  "feedbackOk": "Just right",
+  "feedbackTooHeavy": "Too heavy",
+  "nextTargetHint": "Reach {reps} reps in every set and the weight goes up next time.",
+  "@nextTargetHint": {
+    "placeholders": {
+      "reps": {
+        "type": "int"
+      }
+    }
+  },
+  "startLightHint": "Pick a weight you could lift 3 more times; it becomes your starting point.",
+  "weightUpBadge": "More weight!",
+  "cardioBonus": "Bonus",
+  "didntGo": "I didn't go today",
+  "didntGoTitle": "Mark today as missed?",
+  "didntGoMessage": "What you ticked today will be removed.",
+  "missedToday": "Today is marked as missed. It happens: tomorrow is a new chance.",
+  "iDidTrain": "I did train",
+  "openWorkout": "Detailed log",
+  "sessionComplete": "Great job! Session complete.",
+  "legendHappy": "All done or more weight",
+  "legendNeutral": "Partly done",
+  "legendSad": "Didn't go",
+  "legendBonus": "Cardio bonus",
+  "nothingRecorded": "Nothing recorded",
+  "plannedLabel": "Planned",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
+  "goalTargetWeight": "Goal: reach {weight}",
+  "@goalTargetWeight": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "goalTargetLift": "Goal: {lift} at {weight}",
+  "@goalTargetLift": {
+    "placeholders": {
+      "lift": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "goalFitnessWeeks": "Goal: {count} active weeks",
+  "@goalFitnessWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "etaIfYouKeep": "If you keep this pace, you'll get there in",
+  "etaWeeks": "{count, plural, =1{≈ 1 week} other{≈ {count} weeks}}",
+  "@etaWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "etaDate": "around {date}",
+  "@etaDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "etaReached": "Goal reached! Time to set a new one.",
+  "etaUnknown": "At this pace the goal is more than 3 years away. More steps or one more session would help.",
+  "etaRealPace": "Your weigh-ins say {pace} a week: {count} weeks",
+  "@etaRealPace": {
+    "placeholders": {
+      "pace": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "etaBasis": "Based on a balance of {kcal} kcal/day and your consistency of {percent} %.",
+  "@etaBasis": {
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "etaBasisLift": "Based on {source} and your consistency of {percent} %.",
+  "@etaBasisLift": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "etaBasisFitness": "{done} of {total} weeks done (2+ strength sessions and 3+ active days, the WHO minimum).",
+  "@etaBasisFitness": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "etaNeedWeighIns": "Log your weight once a week to compare the plan with your real pace.",
+  "consistency": "Consistency",
+  "last4Weeks": "Last 4 weeks",
+  "streakLabel": "{count, plural, =1{1 session in a row} other{{count} sessions in a row}}",
+  "@streakLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "thisWeekLabel": "This week: {done} of {planned} sessions",
+  "@thisWeekLabel": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "planned": {
+        "type": "int"
+      }
+    }
+  },
+  "bodyWeightTitle": "Body weight",
+  "logWeight": "Log weight",
+  "logWeightTitle": "Today's weight",
+  "weightLogged": "Weight saved",
+  "projectionLegend": "Forecast",
+  "loggedLegend": "Your weigh-ins",
+  "strengthForecast": "Strength forecast",
+  "inWeeks": "In {count} weeks",
+  "@inWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fromYourHistory": "your own logged sets",
+  "fromTypical": "typical progress for your level",
+  "weeklyStatus": "This week",
+  "statusProgressing": "Progressing",
+  "statusStalled": "Stalled",
+  "statusOvertraining": "Overtraining risk",
+  "predictionsNote": "Predictions are population estimates shown as ranges; they get closer to you the more you log.",
+  "noLiftData": "Log a session to see your strength forecast."
 }

@@ -105,7 +105,7 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
         await controller.load();
         if (!mounted) return;
         showMessage(context, l10n.calibrationSaved);
-        context.canPop() ? context.pop() : context.go(Routes.routines);
+        context.canPop() ? context.pop() : context.go(Routes.coach);
       case Error(:final error):
         showMessage(context, l10n.error(error));
     }

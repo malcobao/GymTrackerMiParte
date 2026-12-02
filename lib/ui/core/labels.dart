@@ -3,6 +3,8 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/errors/app_exception.dart';
+import '../../domain/coach/contracts.dart';
+import '../../domain/coach/plan.dart';
 import '../../domain/models/enums.dart';
 import '../../domain/models/exercise.dart';
 import '../../domain/models/training_enums.dart';
@@ -227,6 +229,136 @@ extension Labels on AppLocalizations {
     Movement.dumbbellShoulderPress => movementDumbbellShoulderPress,
     Movement.dumbbellRow => movementDumbbellRow,
   };
+
+  // ---------------------------------------------------------------- coach
+
+  /// "Beginner with little time and high fatigue".
+  String classification(UserClassification c) => classLabel(
+    level(c.experience),
+    switch (c.timeAvailability) {
+      Level3.low => timeLow,
+      Level3.medium => timeMedium,
+      Level3.high => timeHigh,
+    },
+    switch (c.fatigue) {
+      Level3.low => fatigueLow,
+      Level3.medium => fatigueMedium,
+      Level3.high => fatigueHigh,
+    },
+  );
+
+  String split(TrainingSplit value) => switch (value) {
+    TrainingSplit.fullBody => splitFullBody,
+    TrainingSplit.upperLower => splitUpperLower,
+    TrainingSplit.pushPullLegs => splitPpl,
+    TrainingSplit.pplUpperLower => splitPplUpperLower,
+  };
+
+  /// "Full body A", "Upper B", "Legs"…
+  String dayTitle(DayType type, int variant) {
+    final letter = String.fromCharCode(65 + variant);
+    return switch (type) {
+      DayType.fullBodyA => '$dayFullBody A',
+      DayType.fullBodyB => '$dayFullBody B',
+      DayType.upper => '$dayUpper $letter',
+      DayType.lower => '$dayLower $letter',
+      DayType.push => '$dayPush $letter',
+      DayType.pull => '$dayPull $letter',
+      DayType.legs => '$dayLegs $letter',
+    };
+  }
+
+  String feedbackLabel(LoadFeedback value) => switch (value) {
+    LoadFeedback.tooLight => feedbackTooLight,
+    LoadFeedback.ok => feedbackOk,
+    LoadFeedback.tooHeavy => feedbackTooHeavy,
+  };
+
+  String weeklyStatusLabel(WeeklyStatus value) => switch (value) {
+    WeeklyStatus.progressing => statusProgressing,
+    WeeklyStatus.stalled => statusStalled,
+    WeeklyStatus.overtrainingRisk => statusOvertraining,
+  };
+
+  String quote(int index) => switch (index % 20) {
+    0 => quote0,
+    1 => quote1,
+    2 => quote2,
+    3 => quote3,
+    4 => quote4,
+    5 => quote5,
+    6 => quote6,
+    7 => quote7,
+    8 => quote8,
+    9 => quote9,
+    10 => quote10,
+    11 => quote11,
+    12 => quote12,
+    13 => quote13,
+    14 => quote14,
+    15 => quote15,
+    16 => quote16,
+    17 => quote17,
+    18 => quote18,
+    _ => quote19,
+  };
+
+  /// A plan reason as a sentence, with its scientific source (if any).
+  (String, String?) reason(PlanReason r, String Function(num) number) {
+    String areaArg() => area(BodyArea.fromDb(r.args['area']! as String));
+    int intArg(String key) => (r.args[key]! as num).toInt();
+    return switch (r.code) {
+      ReasonCode.frequency => (
+        reasonFrequency(intArg('days')),
+        'Schoenfeld, Ogborn & Krieger · Sports Med 2016',
+      ),
+      ReasonCode.fatigueReduced => (
+        reasonFatigueReduced,
+        'Watson et al. · Sleep 2015',
+      ),
+      ReasonCode.levelCap => (
+        reasonLevelCap(intArg('days')),
+        'ACSM · Med Sci Sports Exerc 2009',
+      ),
+      ReasonCode.timeShortSessions => (reasonTime, null),
+      ReasonCode.repsForGoal => (
+        switch (Goal.fromDb(r.args['goal']! as String)) {
+          Goal.strength => reasonRepsStrength,
+          Goal.muscleGain => reasonRepsMuscle,
+          Goal.fatLoss => reasonRepsFatLoss,
+          Goal.generalFitness => reasonRepsGeneral,
+        },
+        'Schoenfeld et al. · J Strength Cond Res 2017',
+      ),
+      ReasonCode.startingWeights => (
+        reasonStartingWeights,
+        'Helms et al. · Strength Cond J 2016',
+      ),
+      ReasonCode.calibrationPending => (
+        reasonCalibration,
+        'Helms et al. · Strength Cond J 2016',
+      ),
+      ReasonCode.progression => (
+        reasonProgression,
+        'ACSM · Med Sci Sports Exerc 2009',
+      ),
+      ReasonCode.injuryAvoided => (reasonInjuryAvoided(areaArg()), null),
+      ReasonCode.injuryCaution => (reasonInjuryCaution(areaArg()), null),
+      ReasonCode.steps => (
+        reasonSteps(number(intArg('current')), number(intArg('target'))),
+        'Paluch et al. · Lancet Public Health 2022',
+      ),
+      ReasonCode.cardio => (reasonCardio(intArg('minutes')), 'WHO 2020'),
+      ReasonCode.energy => (
+        reasonEnergy,
+        'Mifflin et al. 1990 · Ainsworth et al. 2011 · Hall et al. 2011',
+      ),
+      ReasonCode.protein => (
+        reasonProtein,
+        'Morton et al. · Br J Sports Med 2018',
+      ),
+    };
+  }
 
   /// The message for a failed repository call.
   String error(Exception error) => switch (error) {
