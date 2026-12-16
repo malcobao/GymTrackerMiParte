@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
 
 import '../../domain/coach/predictions.dart';
 import '../../domain/coach/stored_plan.dart';
@@ -12,21 +12,22 @@ import '../../routing/routes.dart';
 import '../../utils/units.dart';
 import '../core/app_theme.dart';
 import '../core/labels.dart';
-import '../core/view_models/session_controller.dart';
+import '../core/state/session_provider.dart';
 import '../core/widgets/dialogs.dart';
 import '../core/widgets/state_views.dart';
-import 'coach_view_model.dart';
+import 'coach_providers.dart';
 import 'coach_widgets.dart';
 import 'plan_details.dart';
 
 /// Today's checklist: a motivational phrase, each exercise (with what was
 /// lifted and how it felt), cardio, steps, and "I didn't go".
-class TodayView extends StatelessWidget {
+class TodayView extends ConsumerWidget {
   const TodayView({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final vm = context.watch<CoachViewModel>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final vm = ref.watch(coachStateProvider)!;
+    final actions = ref.read(coachProvider.notifier);
     final l10n = context.l10n;
     final today = vm.today;
     final log = vm.todayLog;
@@ -38,7 +39,7 @@ class TodayView extends StatelessWidget {
       _QuoteCard(index: vm.quoteIndex, today: today, outcome: outcome),
       if (vm.training?.calibrationPending ?? false) const _CalibrationCard(),
       if (log.skipped)
-        _MissedCard(onUndo: () => _run(context, vm.setSkipped(false)))
+        _MissedCard(onUndo: () => _run(context, actions.setSkipped(false)))
       else if (strength != null)
         _SessionCard(day: strength, log: log)
       else
@@ -49,7 +50,7 @@ class TodayView extends StatelessWidget {
           title: '${l10n.activity(cardio.activity!)} · ${cardio.minutes} min',
           done: log.cardioDone(cardio.id),
           badge: l10n.cardioBonus,
-          onChanged: (v) => _run(context, vm.setCardio(cardio, v)),
+          onChanged: (v) => _run(context, actions.setCardio(cardio, v)),
         ),
       if (!log.skipped)
         _CheckTile(
@@ -58,7 +59,7 @@ class TodayView extends StatelessWidget {
             context.fmt.number(plan.dailyStepsTarget, decimals: 0),
           ),
           done: log.stepsDone,
-          onChanged: (v) => _run(context, vm.setSteps(v)),
+          onChanged: (v) => _run(context, actions.setSteps(v)),
         ),
       if (strength != null && !log.skipped)
         Center(
@@ -66,7 +67,7 @@ class TodayView extends StatelessWidget {
             style: TextButton.styleFrom(
               foregroundColor: Theme.of(context).colorScheme.error,
             ),
-            onPressed: () => _skip(context, vm, log),
+            onPressed: () => _skip(context, actions, log),
             icon: const Icon(Icons.sentiment_dissatisfied_outlined),
             label: Text(l10n.didntGo),
           ),
@@ -89,7 +90,7 @@ class TodayView extends StatelessWidget {
 
   Future<void> _skip(
     BuildContext context,
-    CoachViewModel vm,
+    CoachNotifier actions,
     DayLog log,
   ) async {
     final l10n = context.l10n;
@@ -103,7 +104,7 @@ class TodayView extends StatelessWidget {
       );
       if (!ok || !context.mounted) return;
     }
-    await _run(context, vm.setSkipped(true));
+    await _run(context, actions.setSkipped(true));
   }
 }
 
@@ -230,12 +231,12 @@ class _MissedCard extends StatelessWidget {
   }
 }
 
-class _RestCard extends StatelessWidget {
+class _RestCard extends ConsumerWidget {
   const _RestCard({required this.next});
   final (DateTime, StoredDay)? next;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     return CoachCard(
@@ -252,7 +253,7 @@ class _RestCard extends StatelessWidget {
                 context.fmt.weekdayShort(date.weekday),
                 l10n.dayTitle(
                   day.type!,
-                  context.read<CoachViewModel>().plan!.variantOf(day),
+                  ref.watch(coachStateProvider)!.plan!.variantOf(day),
                 ),
               ),
               style: theme.textTheme.labelLarge?.copyWith(
@@ -266,14 +267,14 @@ class _RestCard extends StatelessWidget {
   }
 }
 
-class _SessionCard extends StatelessWidget {
+class _SessionCard extends ConsumerWidget {
   const _SessionCard({required this.day, required this.log});
 
   final StoredDay day;
   final DayLog log;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final total = day.exercises.length;
@@ -282,7 +283,7 @@ class _SessionCard extends StatelessWidget {
         .length;
     final title = l10n.dayTitle(
       day.type!,
-      context.read<CoachViewModel>().plan!.variantOf(day),
+      ref.watch(coachStateProvider)!.plan!.variantOf(day),
     );
     return Card(
       child: Padding(
@@ -359,20 +360,20 @@ class _SessionCard extends StatelessWidget {
   }
 }
 
-class _ExerciseTile extends StatelessWidget {
+class _ExerciseTile extends ConsumerWidget {
   const _ExerciseTile({required this.prescription, required this.item});
 
   final StoredPrescription prescription;
   final ItemLog? item;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final p = prescription;
     final done = item != null;
-    final vm = context.read<CoachViewModel>();
+    final vm = ref.read(coachProvider.notifier);
     final subtitle = done
         ? prescriptionText(
             context,
@@ -555,24 +556,23 @@ Future<void> showExerciseSheet(
   isScrollControlled: true,
   showDragHandle: true,
   useSafeArea: true,
-  builder: (_) => ChangeNotifierProvider.value(
-    value: context.read<CoachViewModel>(),
-    child: _ExerciseSheet(prescription: p, item: item),
-  ),
+  // No need to pass the coach down: the sheet is inside the same
+  // ProviderScope, so it reaches every provider by itself.
+  builder: (_) => _ExerciseSheet(prescription: p, item: item),
 );
 
-class _ExerciseSheet extends StatefulWidget {
+class _ExerciseSheet extends ConsumerStatefulWidget {
   const _ExerciseSheet({required this.prescription, required this.item});
 
   final StoredPrescription prescription;
   final ItemLog? item;
 
   @override
-  State<_ExerciseSheet> createState() => _ExerciseSheetState();
+  ConsumerState<_ExerciseSheet> createState() => _ExerciseSheetState();
 }
 
-class _ExerciseSheetState extends State<_ExerciseSheet> {
-  late final WeightUnit _unit = context.read<SessionController>().unit;
+class _ExerciseSheetState extends ConsumerState<_ExerciseSheet> {
+  late final WeightUnit _unit = ref.read(weightUnitProvider);
   late final p = widget.prescription;
   late final _weight = TextEditingController(
     text: switch (widget.item?.weightKg ?? p.targetWeightKg) {
@@ -584,7 +584,6 @@ class _ExerciseSheetState extends State<_ExerciseSheet> {
   late int _sets = widget.item?.setsDone ?? p.sets;
   late LoadFeedback? _feedback = widget.item?.feedback;
   final _formKey = GlobalKey<FormState>();
-  bool _saving = false;
 
   static String _num(double v) =>
       v.toStringAsFixed(1).replaceAll(RegExp(r'\.0$'), '');
@@ -598,19 +597,19 @@ class _ExerciseSheetState extends State<_ExerciseSheet> {
   Future<void> _save() async {
     final bodyweight = p.exercise.isBodyweight;
     if (!bodyweight && !_formKey.currentState!.validate()) return;
-    setState(() => _saving = true);
     final kg = bodyweight
         ? 0.0
         : Units.toKg(Validation.parseDecimal(_weight.text)!, _unit);
-    final error = await context.read<CoachViewModel>().complete(
-      p,
-      weightKg: kg,
-      reps: _reps,
-      sets: _sets,
-      feedback: _feedback,
-    );
+    final error = await ref
+        .read(coachProvider.notifier)
+        .complete(
+          p,
+          weightKg: kg,
+          reps: _reps,
+          sets: _sets,
+          feedback: _feedback,
+        );
     if (!mounted) return;
-    setState(() => _saving = false);
     if (error != null) {
       showMessage(context, context.l10n.error(error));
     } else {
@@ -619,13 +618,14 @@ class _ExerciseSheetState extends State<_ExerciseSheet> {
   }
 
   Future<void> _undo() async {
-    await context.read<CoachViewModel>().undo(p);
+    await ref.read(coachProvider.notifier).undo(p);
     if (mounted) Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final saving = ref.watch(coachBusyProvider);
     final theme = Theme.of(context);
     final maxWeight = Units.fromKg(Validation.maxLiftKg, _unit).floorToDouble();
     Widget stepper(
@@ -746,14 +746,14 @@ class _ExerciseSheetState extends State<_ExerciseSheet> {
             ),
             const SizedBox(height: AppTheme.space4),
             FilledButton.icon(
-              onPressed: _saving ? null : _save,
+              onPressed: saving ? null : _save,
               icon: const Icon(Icons.check),
               label: Text(l10n.markDone),
             ),
             if (widget.item != null) ...[
               const SizedBox(height: AppTheme.space2),
               OutlinedButton.icon(
-                onPressed: _saving ? null : _undo,
+                onPressed: saving ? null : _undo,
                 icon: const Icon(Icons.undo),
                 label: Text(l10n.undo),
               ),

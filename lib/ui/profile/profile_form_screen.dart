@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
 
-import '../../data/repositories/profile_repository.dart';
 import '../../domain/models/enums.dart';
 import '../../domain/models/user_profile.dart';
 import '../../domain/validation.dart';
@@ -10,35 +9,33 @@ import '../../routing/routes.dart';
 import '../../utils/units.dart';
 import '../core/app_theme.dart';
 import '../core/labels.dart';
-import '../core/view_models/session_controller.dart';
+import '../core/state/session_provider.dart';
 import '../core/widgets/dialogs.dart';
 import '../core/widgets/state_views.dart';
 import '../settings/language_picker.dart';
-import 'profile_form_view_model.dart';
+import 'profile_form_provider.dart';
 
 /// Onboarding (first launch) and "Edit profile". Every field is validated
 /// while the user types; a live card shows the age and BMI.
-class ProfileFormScreen extends StatefulWidget {
+class ProfileFormScreen extends ConsumerStatefulWidget {
   const ProfileFormScreen({this.isOnboarding = false, super.key});
 
   final bool isOnboarding;
 
   @override
-  State<ProfileFormScreen> createState() => _ProfileFormScreenState();
+  ConsumerState<ProfileFormScreen> createState() => _ProfileFormScreenState();
 }
 
-class _ProfileFormScreenState extends State<ProfileFormScreen> {
+class _ProfileFormScreenState extends ConsumerState<ProfileFormScreen> {
   /// Each field validates itself as soon as the user changes it (real-time
   /// validation), without flagging fields the user has not touched yet.
   static const _live = AutovalidateMode.onUserInteraction;
 
-  late final vm = ProfileFormViewModel(
-    profiles: context.read<ProfileRepository>(),
-    session: context.read<SessionController>(),
-  );
-
   final _formKey = GlobalKey<FormState>();
-  late final UserProfile? _p = vm.existing;
+
+  /// The saved profile when editing (null on onboarding), read once: the
+  /// form keeps its own copy while the user types.
+  late final UserProfile? _p = ref.read(profileProvider);
   late final _name = TextEditingController(text: _p?.displayName ?? '');
   late WeightUnit _unit = _p?.weightUnit ?? WeightUnit.kg;
   late final _height = TextEditingController(text: _num(_p?.heightCm));
@@ -63,7 +60,6 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
 
   @override
   void dispose() {
-    vm.dispose();
     _name.dispose();
     _height.dispose();
     _weight.dispose();
@@ -99,18 +95,23 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
     if (!_formKey.currentState!.validate()) return;
     final l10n = context.l10n;
     final router = GoRouter.of(context);
-    final error = await vm.save(
-      UserProfile(
-        displayName: _name.text.trim(),
-        birthDate: _birthDate!,
-        sex: _sex!,
-        heightCm: Validation.parseDecimal(_height.text)!,
-        bodyWeightKg: Units.toKg(Validation.parseDecimal(_weight.text)!, _unit),
-        experienceLevel: _level!,
-        goal: _goal!,
-        weightUnit: _unit,
-      ),
-    );
+    final error = await ref
+        .read(profileFormProvider.notifier)
+        .save(
+          UserProfile(
+            displayName: _name.text.trim(),
+            birthDate: _birthDate!,
+            sex: _sex!,
+            heightCm: Validation.parseDecimal(_height.text)!,
+            bodyWeightKg: Units.toKg(
+              Validation.parseDecimal(_weight.text)!,
+              _unit,
+            ),
+            experienceLevel: _level!,
+            goal: _goal!,
+            weightUnit: _unit,
+          ),
+        );
     if (error == null && widget.isOnboarding) {
       // First launch: continue with the training questionnaire ("Later"
       // goes to the app; a reminder stays on Routines).
@@ -336,10 +337,10 @@ class _ProfileFormScreenState extends State<ProfileFormScreen> {
                     },
                   ),
                   const SizedBox(height: AppTheme.space4),
-                  ListenableBuilder(
-                    listenable: vm,
-                    builder: (context, _) => FilledButton.icon(
-                      onPressed: vm.saving ? null : _save,
+                  Consumer(
+                    // Only this button rebuilds while saving.
+                    builder: (context, ref, _) => FilledButton.icon(
+                      onPressed: ref.watch(profileFormProvider) ? null : _save,
                       icon: Icon(
                         widget.isOnboarding ? Icons.arrow_forward : Icons.save,
                       ),

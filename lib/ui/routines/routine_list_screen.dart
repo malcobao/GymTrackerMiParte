@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
 
-import '../../data/local/database_changes.dart';
 import '../../data/errors/app_exception.dart';
-import '../../data/repositories/routine_repository.dart';
 import '../../domain/models/routine.dart';
 import '../../routing/routes.dart';
 import '../core/app_theme.dart';
@@ -12,37 +10,22 @@ import '../core/labels.dart';
 import '../core/widgets/dialogs.dart';
 import '../core/widgets/state_views.dart';
 import '../training_profile/training_profile_banner.dart';
-import 'routine_list_view_model.dart';
+import 'routine_list_providers.dart';
 
 enum _Action { edit, archive, restore, delete }
 
 /// Tab 1: the user's routines (create, edit, archive, restore, delete).
-class RoutineListScreen extends StatefulWidget {
+class RoutineListScreen extends ConsumerStatefulWidget {
   const RoutineListScreen({super.key});
 
   @override
-  State<RoutineListScreen> createState() => _RoutineListScreenState();
+  ConsumerState<RoutineListScreen> createState() => _RoutineListScreenState();
 }
 
-class _RoutineListScreenState extends State<RoutineListScreen> {
-  late final vm = RoutineListViewModel(context.read<RoutineRepository>())
-    ..load();
-
-  /// Reloads after any write to the database, even one made on another tab.
-  late final DatabaseChanges _changes = context.read<DatabaseChanges>();
-
-  @override
-  void initState() {
-    super.initState();
-    _changes.addListener(vm.load);
-  }
-
-  @override
-  void dispose() {
-    _changes.removeListener(vm.load);
-    vm.dispose();
-    super.dispose();
-  }
+class _RoutineListScreenState extends ConsumerState<RoutineListScreen> {
+  /// The actions (create, edit, archive…). `read`, not `watch`: a callback
+  /// only needs the notifier, it does not rebuild the screen.
+  RoutineListNotifier get vm => ref.read(routineListProvider.notifier);
 
   Future<void> _create() async {
     final l10n = context.l10n;
@@ -50,7 +33,7 @@ class _RoutineListScreenState extends State<RoutineListScreen> {
       context,
       title: l10n.newRoutine,
       confirmLabel: l10n.create,
-      takenNames: vm.activeNames,
+      takenNames: ref.read(activeRoutineNamesProvider),
     );
     if (input == null || !mounted) return;
     final error = await vm.create(input.name, input.description);
@@ -65,7 +48,9 @@ class _RoutineListScreenState extends State<RoutineListScreen> {
       confirmLabel: l10n.save,
       initialName: routine.name,
       initialDescription: routine.description,
-      takenNames: vm.activeNames.where((n) => n != routine.name),
+      takenNames: ref
+          .read(activeRoutineNamesProvider)
+          .where((n) => n != routine.name),
     );
     if (input == null || !mounted) return;
     final error = await vm.update(routine.id, input.name, input.description);
@@ -127,52 +112,51 @@ class _RoutineListScreenState extends State<RoutineListScreen> {
     showMessage(context, error == null ? success : context.l10n.error(error));
   }
 
-  Future<void> _open(Routine routine) async {
-    await context.push(Routes.routine(routine.id));
-    await vm.load(); // exercises may have changed
-  }
+  void _open(Routine routine) => context.push(Routes.routine(routine.id));
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return ListenableBuilder(
-      listenable: vm,
-      builder: (context, _) => Scaffold(
-        appBar: AppBar(
-          title: Text(
-            vm.showArchived ? l10n.archivedRoutines : l10n.myRoutines,
+    // `watch`: the screen rebuilds when the toggle or the list changes.
+    final showArchived = ref.watch(routineListProvider);
+    final routines = ref.watch(routinesProvider(showArchived));
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(showArchived ? l10n.archivedRoutines : l10n.myRoutines),
+        actions: [
+          IconButton(
+            tooltip: l10n.showArchived,
+            isSelected: showArchived,
+            icon: const Icon(Icons.inventory_2_outlined),
+            selectedIcon: const Icon(Icons.inventory_2),
+            onPressed: vm.toggleArchived,
           ),
-          actions: [
-            IconButton(
-              tooltip: l10n.showArchived,
-              isSelected: vm.showArchived,
-              icon: const Icon(Icons.inventory_2_outlined),
-              selectedIcon: const Icon(Icons.inventory_2),
-              onPressed: vm.toggleArchived,
+        ],
+      ),
+      floatingActionButton: showArchived
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: _create,
+              icon: const Icon(Icons.add),
+              label: Text(l10n.routineFab),
             ),
-          ],
-        ),
-        floatingActionButton: vm.showArchived
-            ? null
-            : FloatingActionButton.extended(
-                onPressed: _create,
-                icon: const Icon(Icons.add),
-                label: Text(l10n.routineFab),
-              ),
-        body: Column(
-          children: [
-            if (!vm.showArchived) const TrainingProfileBanner(),
-            Expanded(child: _list(l10n)),
-          ],
-        ),
+      body: Column(
+        children: [
+          if (!showArchived) const TrainingProfileBanner(),
+          Expanded(child: _list(l10n, routines, showArchived)),
+        ],
       ),
     );
   }
 
-  Widget _list(AppLocalizations l10n) => StateSwitcher(
-    state: vm.state,
-    onRetry: vm.load,
-    empty: vm.showArchived
+  Widget _list(
+    AppLocalizations l10n,
+    AsyncValue<List<Routine>> routines,
+    bool showArchived,
+  ) => StateSwitcher(
+    value: routines,
+    onRetry: () => ref.invalidate(routinesProvider(showArchived)),
+    empty: showArchived
         ? EmptyView(
             message: l10n.noArchivedRoutines,
             icon: Icons.inventory_2_outlined,
@@ -184,7 +168,8 @@ class _RoutineListScreenState extends State<RoutineListScreen> {
             onAction: _create,
           ),
     loaded: (routines) => RefreshIndicator(
-      onRefresh: vm.load,
+      // Re-run the provider and wait for its new value.
+      onRefresh: () => ref.refresh(routinesProvider(showArchived).future),
       child: ListView.builder(
         padding: const EdgeInsets.only(top: AppTheme.space2, bottom: 96),
         itemCount: routines.length,

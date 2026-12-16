@@ -50,21 +50,31 @@ abstract interface class WeeklyStatusClassifier {
 
 ## Cómo conectarlos
 
-Todo se registra en un solo lugar: `appProviders` en `lib/config/dependencies.dart`,
-que se llama desde `lib/main.dart`:
+La app usa **Riverpod**. Cada contrato es un provider en
+`lib/config/providers.dart` (`goalSourceProvider`, `userClassifierProvider`,
+`weeklyStatusClassifierProvider`). Se reemplazan con *overrides* en
+`appOverrides`, que se llama desde `lib/main.dart`:
 
 ```dart
-MultiProvider(
-  providers: appProviders(
+ProviderScope(
+  overrides: appOverrides(
     db,
     prefs,
     goals: SqliteGoalSource(db),            // paso 2
     classifier: DecisionTreeClassifier(),   // paso 3
     weeklyStatus: WeeklyStatusTree(),       // paso 3 extra (opcional)
   ),
+  retry: noRetry,
   child: const GymTrackerApp(),
 )
 ```
+
+También se puede cambiar directamente el cuerpo del provider, por ejemplo
+`final userClassifierProvider = Provider<UserClassifier>((ref) => DecisionTreeClassifier());`.
+Las pantallas de pasos 2 y 3 deben ser `ConsumerWidget` y leer/escribir con
+`ref.watch` / `ref.read` (ver `docs/RIVERPOD.md`). Después de guardar en la
+base de datos, el repositorio debe llamar a `DatabaseChanges.changed()` (a
+través de `guardWrite`) para que el Coach se recalcule solo.
 
 Nada más cambia: el generador de rutinas, el seguimiento y las predicciones
 leen solo los contratos.
@@ -88,7 +98,7 @@ Conflictos esperables y cómo resolverlos:
 | `tool/gen_arb.py` | Conservar los textos de ambos lados. El script avisa si una clave se repite. |
 | `lib/l10n/*` | No editar a mano: después de resolver `gen_arb.py` correr `python tool/gen_arb.py` y `flutter gen-l10n`. |
 | `lib/data/local/app_database.dart` | **El Coach usa la versión 3.** Las tablas de objetivos y clasificación van en una **versión 4** (`schemaV4`, `version = 4`). Nunca modificar una migración ya publicada. |
-| `lib/config/dependencies.dart` | Pasar las implementaciones reales a `appProviders` (ver arriba). |
+| `lib/config/providers.dart` | Registrar las implementaciones reales en sus providers o en `appOverrides` (ver arriba). |
 | `lib/routing/*`, `lib/ui/shell/app_shell.dart` | Conservar las rutas de ambos; el Coach es la primera pestaña. |
 
 Después de unir:

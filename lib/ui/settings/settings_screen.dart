@@ -1,52 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
 
-import '../../data/local/database_changes.dart';
-import '../../data/repositories/profile_repository.dart';
-import '../../data/repositories/workout_repository.dart';
 import '../../domain/models/enums.dart';
 import '../../routing/routes.dart';
 import '../core/app_theme.dart';
 import '../core/labels.dart';
-import '../core/view_models/session_controller.dart';
-import '../core/view_models/settings_controller.dart';
-import '../core/view_models/training_profile_controller.dart';
+import '../core/state/session_provider.dart';
+import '../core/state/settings_provider.dart';
+import '../core/state/training_profile_provider.dart';
 import '../core/widgets/dialogs.dart';
 import '../core/widgets/state_views.dart';
 import 'language_picker.dart';
-import 'settings_view_model.dart';
+import 'settings_providers.dart';
 
 /// Tab 4: profile, language, appearance, weight unit and the local database.
-class SettingsScreen extends StatefulWidget {
+class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
   @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends State<SettingsScreen> {
-  late final vm = SettingsViewModel(
-    data: context.read<DataRepository>(),
-    profiles: context.read<ProfileRepository>(),
-    session: context.read<SessionController>(),
-  )..loadCounts();
-
-  /// Reloads after any write to the database, even one made on another tab.
-  late final DatabaseChanges _changes = context.read<DatabaseChanges>();
-
-  @override
-  void initState() {
-    super.initState();
-    _changes.addListener(vm.loadCounts);
-  }
-
-  @override
-  void dispose() {
-    _changes.removeListener(vm.loadCounts);
-    vm.dispose();
-    super.dispose();
-  }
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
+  SettingsActionsNotifier get vm => ref.read(settingsActionsProvider.notifier);
 
   Future<void> _loadSample() async {
     final l10n = context.l10n;
@@ -77,10 +54,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final settings = context.watch<SettingsController>();
-    final session = context.watch<SessionController>();
-    final profile = session.profile;
-    final training = context.watch<TrainingProfileController>().profile;
+    final settings = ref.watch(settingsProvider);
+    final settingsNotifier = ref.read(settingsProvider.notifier);
+    final profile = ref.watch(profileProvider);
+    final training = ref.watch(trainingProfileProvider).value;
+    final busy = ref.watch(settingsActionsProvider);
     final theme = Theme.of(context);
     final sections = <Widget>[
       // ---- profile ----
@@ -171,7 +149,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               segments: [
                 for (final code in [
                   null,
-                  ...SettingsController.supportedLanguages,
+                  ...SettingsNotifier.supportedLanguages,
                 ])
                   ButtonSegment(
                     value: code,
@@ -179,7 +157,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
               ],
               selected: {settings.languageCode},
-              onSelectionChanged: (s) => settings.setLanguage(s.first),
+              onSelectionChanged: (s) => settingsNotifier.setLanguage(s.first),
             ),
           ),
           _Labeled(
@@ -204,7 +182,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ],
               selected: {settings.themeMode},
-              onSelectionChanged: (s) => settings.setThemeMode(s.first),
+              onSelectionChanged: (s) => settingsNotifier.setThemeMode(s.first),
             ),
           ),
           _Labeled(
@@ -216,7 +194,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   _ColorDot(
                     color: AppTheme.accents[i],
                     selected: settings.accentIndex == i,
-                    onTap: () => settings.setAccent(i),
+                    onTap: () => settingsNotifier.setAccent(i),
                   ),
               ],
             ),
@@ -241,10 +219,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ],
       ),
       // ---- database ----
-      ListenableBuilder(
-        listenable: vm,
-        builder: (context, _) {
-          final counts = vm.counts;
+      Builder(
+        builder: (context) {
+          final counts = ref.watch(tableCountsProvider).value;
           Widget table(String label, int? count, IconData icon) => ListTile(
             dense: true,
             leading: Icon(icon, color: theme.colorScheme.primary),
@@ -278,7 +255,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 runSpacing: AppTheme.space2,
                 children: [
                   FilledButton.tonalIcon(
-                    onPressed: vm.busy ? null : _loadSample,
+                    onPressed: busy ? null : _loadSample,
                     icon: const Icon(Icons.auto_awesome),
                     label: Text(l10n.loadSampleData),
                   ),
@@ -286,7 +263,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     style: OutlinedButton.styleFrom(
                       foregroundColor: theme.colorScheme.error,
                     ),
-                    onPressed: vm.busy ? null : _deleteAll,
+                    onPressed: busy ? null : _deleteAll,
                     icon: const Icon(Icons.delete_forever_outlined),
                     label: Text(l10n.deleteAllData),
                   ),

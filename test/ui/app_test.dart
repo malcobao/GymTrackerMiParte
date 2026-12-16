@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gym_tracker/config/dependencies.dart';
+import 'package:gym_tracker/config/providers.dart';
 import 'package:gym_tracker/data/repositories/sqlite/sqlite_data_repository.dart';
 import 'package:gym_tracker/data/repositories/sqlite/sqlite_profile_repository.dart';
 import 'package:gym_tracker/main.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -40,12 +40,13 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MultiProvider(
-        providers: appProviders(
+      ProviderScope(
+        overrides: appOverrides(
           db,
           prefs,
           clock: now == null ? null : () => now,
         ),
+        retry: noRetry,
         child: const GymTrackerApp(),
       ),
     );

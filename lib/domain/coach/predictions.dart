@@ -110,36 +110,49 @@ abstract final class StrengthProjection {
   };
 
   /// From the user's own history when there is enough of it (3+ training
-  /// days over 2+ weeks): least-squares slope of the 1RM per week. Otherwise
+  /// days over 2+ weeks): the robust (Theil–Sen) slope of the 1RM per week,
+  /// so one bad or unusually good day does not bend the trend. Otherwise
   /// null and the typical rate is used.
-  static double? historySlopePerWeek(List<(DateTime, double)> points) {
+  static double? historySlopePerWeek(List<(DateTime, double)> points) =>
+      historyTrend(points)?.slopePerWeek;
+
+  /// The robust trend of the history in days since its first point, or null
+  /// when there is not enough history (see [historySlopePerWeek]).
+  static HistoryTrend? historyTrend(List<(DateTime, double)> points) {
     if (points.length < 3) return null;
     final first = points.first.$1;
     final span = points.last.$1.difference(first).inDays;
     if (span < 14) return null;
-    return LinearTrend.slope([
-          for (final (d, v) in points)
-            (d.difference(first).inDays.toDouble(), v),
-        ]) *
-        7;
+    final fit = RobustTrend.fit([
+      for (final (d, v) in points) (d.difference(first).inDays.toDouble(), v),
+    ]);
+    return fit == null ? null : HistoryTrend(fit, lastDay: span.toDouble());
   }
 
+  /// The estimated 1RM in [weeks] weeks.
+  ///
+  /// The range is the typical one (60 %–130 % of the expected gain) unless
+  /// [history] can measure it: then it is the approximate 95 % prediction
+  /// interval of the user's own trend (see [TrendFit.halfWidth]), which is
+  /// narrow for steady logs and wide for scattered ones.
   static Estimate at({
     required double oneRepMaxKg,
     required int weeks,
     required ExperienceLevel level,
     double? slopePerWeek,
     double adherence = 1,
+    HistoryTrend? history,
   }) {
     final perWeek = slopePerWeek != null && slopePerWeek > 0
         ? slopePerWeek
         : oneRepMaxKg * weeklyRate(level);
     final gain = perWeek * weeks * adherence;
-    return Estimate(
-      oneRepMaxKg + gain,
-      oneRepMaxKg + gain * 0.6,
-      oneRepMaxKg + gain * 1.3,
-    );
+    final value = oneRepMaxKg + gain;
+    final half = history?.fit.halfWidth(history.lastDay + 7.0 * weeks);
+    if (half != null && half > 0) {
+      return Estimate(value, math.max(0, value - half), value + half);
+    }
+    return Estimate(value, oneRepMaxKg + gain * 0.6, oneRepMaxKg + gain * 1.3);
   }
 
   static int? weeksTo({
@@ -161,7 +174,137 @@ abstract final class StrengthProjection {
   }
 }
 
-/// Least squares on (x, y) points.
+/// A strength history and its robust trend line (x = days since the first
+/// logged day).
+class HistoryTrend {
+  const HistoryTrend(this.fit, {required this.lastDay});
+
+  final TrendFit fit;
+
+  /// x of the newest point.
+  final double lastDay;
+
+  double get slopePerWeek => fit.slope * 7;
+}
+
+/// A straight line fitted to (x, y) points, with what is needed to say how
+/// sure the line is.
+class TrendFit {
+  const TrendFit({
+    required this.slope,
+    required this.intercept,
+    required this.n,
+    required this.meanX,
+    required this.sxx,
+    required this.residualScale,
+  });
+
+  final double slope;
+  final double intercept;
+
+  /// Number of points.
+  final int n;
+
+  /// Mean of x and Σ(x − x̄)², for the interval's width.
+  final double meanX;
+  final double sxx;
+
+  /// Robust standard deviation of the residuals: 1.4826 × MAD. The factor
+  /// makes the MAD estimate σ when the noise is normal (Rousseeuw &
+  /// Croux 1993); unlike the plain standard deviation, an outlier barely
+  /// changes it.
+  final double residualScale;
+
+  double at(double x) => intercept + slope * x;
+
+  /// Half the width of an approximate 95 % prediction interval at [x]:
+  /// t(0.975, n − 2) · s · √(1 + 1/n + (x − x̄)² / Sxx), the textbook
+  /// interval for a new observation of a linear regression, with the robust
+  /// scale `s`. Null when it cannot be measured: fewer than 4 points (with
+  /// 2 degrees of freedom or less the interval is uselessly wide) or no
+  /// scatter at all.
+  double? halfWidth(double x) {
+    if (n < 4 || sxx == 0 || residualScale == 0) return null;
+    final d = x - meanX;
+    return studentT975(n - 2) *
+        residualScale *
+        math.sqrt(1 + 1 / n + d * d / sxx);
+  }
+
+  /// Two-sided 95 % quantile of Student's t for [df] degrees of freedom
+  /// (standard table values; 1.96 is the normal limit).
+  static double studentT975(int df) {
+    if (df <= 0) return double.infinity;
+    if (df > 30) return 1.96;
+    // The nearest tabulated df at or below: slightly conservative (wider).
+    var best = 1;
+    for (final k in _t975.keys) {
+      if (k <= df && k > best) best = k;
+    }
+    return _t975[best]!;
+  }
+
+  static const _t975 = {
+    1: 12.706,
+    2: 4.303,
+    3: 3.182,
+    4: 2.776,
+    5: 2.571,
+    6: 2.447,
+    7: 2.365,
+    8: 2.306,
+    9: 2.262,
+    10: 2.228,
+    12: 2.179,
+    15: 2.131,
+    20: 2.086,
+    30: 2.042,
+  };
+}
+
+/// Robust trend: the Theil–Sen estimator (Theil 1950; Sen 1968). The slope
+/// is the median of the slopes of every pair of points, so up to about
+/// 29 % of the points can be wrong (a typo, a day after a bad night, water
+/// weight) without moving it; least squares can be dragged by a single one.
+/// Used for the weigh-ins and the 1RM history.
+abstract final class RobustTrend {
+  static double slope(List<(double, double)> points) => fit(points)?.slope ?? 0;
+
+  /// Null when fewer than two different x values.
+  static TrendFit? fit(List<(double, double)> points) {
+    final slopes = <double>[];
+    for (var i = 0; i < points.length; i++) {
+      for (var j = i + 1; j < points.length; j++) {
+        final dx = points[j].$1 - points[i].$1;
+        if (dx != 0) slopes.add((points[j].$2 - points[i].$2) / dx);
+      }
+    }
+    if (slopes.isEmpty) return null;
+    final b = median(slopes);
+    final a = median([for (final (x, y) in points) y - b * x]);
+    final residuals = [for (final (x, y) in points) (y - (a + b * x)).abs()];
+    final n = points.length;
+    final meanX = points.fold(0.0, (s, p) => s + p.$1) / n;
+    final sxx = points.fold(0.0, (s, p) => s + (p.$1 - meanX) * (p.$1 - meanX));
+    return TrendFit(
+      slope: b,
+      intercept: a,
+      n: n,
+      meanX: meanX,
+      sxx: sxx,
+      residualScale: 1.4826 * median(residuals),
+    );
+  }
+
+  static double median(List<double> values) {
+    final v = [...values]..sort();
+    final m = v.length ~/ 2;
+    return v.length.isOdd ? v[m] : (v[m - 1] + v[m]) / 2;
+  }
+}
+
+/// Least squares on (x, y) points. Kept for comparison in the tests: the
+/// app uses [RobustTrend].
 abstract final class LinearTrend {
   static double slope(List<(double, double)> points) {
     final n = points.length;

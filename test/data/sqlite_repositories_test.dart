@@ -16,6 +16,7 @@ import '../helpers.dart';
 void main() {
   late Database db;
   late DatabaseChanges changes;
+  var notified = 0;
   late SqliteProfileRepository profiles;
   late SqliteRoutineRepository routines;
   late SqliteWorkoutRepository workouts;
@@ -24,7 +25,7 @@ void main() {
 
   setUp(() async {
     db = await openTestDatabase();
-    changes = DatabaseChanges();
+    changes = DatabaseChanges(() => notified++);
     profiles = SqliteProfileRepository(db, changes);
     routines = SqliteRoutineRepository(db, changes);
     workouts = SqliteWorkoutRepository(db, changes);
@@ -378,8 +379,7 @@ void main() {
     });
 
     test('writes notify listeners, reads and failures do not', () async {
-      var notified = 0;
-      changes.addListener(() => notified++);
+      notified = 0;
       await routines.listRoutines();
       expect(notified, 0);
       ok(await routines.createRoutine('Push'));

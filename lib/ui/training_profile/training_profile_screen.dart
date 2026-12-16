@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
 
-import '../../data/repositories/training_profile_repository.dart';
 import '../../domain/calibration_plan.dart';
 import '../../domain/models/enums.dart';
 import '../../domain/models/training_enums.dart';
@@ -13,31 +12,34 @@ import '../../routing/routes.dart';
 import '../../utils/units.dart';
 import '../core/app_theme.dart';
 import '../core/labels.dart';
-import '../core/view_models/session_controller.dart';
-import '../core/view_models/training_profile_controller.dart';
+import '../core/state/session_provider.dart';
+import '../core/state/training_profile_provider.dart';
 import '../core/widgets/dialogs.dart';
 import '../core/widgets/state_views.dart';
-import 'training_profile_view_model.dart';
+import 'training_questionnaire_provider.dart';
 import 'training_widgets.dart';
 
 /// The training-profile questionnaire: four short steps (your day, your time,
 /// experience and health, strength). Shown after onboarding and from
 /// Settings; everything is saved together at the end.
-class TrainingProfileScreen extends StatefulWidget {
+class TrainingProfileScreen extends ConsumerStatefulWidget {
   const TrainingProfileScreen({super.key});
 
   @override
-  State<TrainingProfileScreen> createState() => _TrainingProfileScreenState();
+  ConsumerState<TrainingProfileScreen> createState() =>
+      _TrainingProfileScreenState();
 }
 
-class _TrainingProfileScreenState extends State<TrainingProfileScreen> {
-  late final vm = TrainingProfileViewModel(
-    repository: context.read<TrainingProfileRepository>(),
-    session: context.read<SessionController>(),
-    controller: context.read<TrainingProfileController>(),
-  );
+class _TrainingProfileScreenState extends ConsumerState<TrainingProfileScreen> {
+  /// The answers. `build` watches the provider (so the screen rebuilds on
+  /// every answer); the helpers and callbacks read the current value.
+  QuestionnaireState get vm => ref.read(trainingQuestionnaireProvider);
 
-  late final WeightUnit _unit = context.read<SessionController>().unit;
+  /// The actions (set an answer, next, back, save).
+  TrainingQuestionnaireNotifier get q =>
+      ref.read(trainingQuestionnaireProvider.notifier);
+
+  late final WeightUnit _unit = ref.read(weightUnitProvider);
   final _formKey = GlobalKey<FormState>();
 
   /// Typed lifts (intermediate / advanced), prefilled from saved ones.
@@ -48,7 +50,7 @@ class _TrainingProfileScreenState extends State<TrainingProfileScreen> {
   _lifts = {
     for (final m in Movement.compounds)
       m: () {
-        final saved = vm.saved?.baselineFor(m);
+        final saved = ref.read(trainingProfileProvider).value?.baselineFor(m);
         return (
           weight: TextEditingController(
             text: saved == null
@@ -76,7 +78,6 @@ class _TrainingProfileScreenState extends State<TrainingProfileScreen> {
 
   @override
   void dispose() {
-    vm.dispose();
     for (final c in _lifts.values) {
       c.weight.dispose();
       c.reps.dispose();
@@ -103,12 +104,12 @@ class _TrainingProfileScreenState extends State<TrainingProfileScreen> {
   Future<void> _next() async {
     FocusScope.of(context).unfocus();
     if (!vm.isLast) {
-      vm.next(_liftInputs);
+      q.next(_liftInputs);
       return;
     }
     _formKey.currentState?.validate();
     final l10n = context.l10n;
-    final error = await vm.save(_liftInputs);
+    final error = await q.save(_liftInputs);
     if (!mounted || vm.problem != null) return;
     showMessage(context, error == null ? l10n.tpSaved : l10n.error(error));
     if (error == null) _close();
@@ -120,78 +121,74 @@ class _TrainingProfileScreenState extends State<TrainingProfileScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    return ListenableBuilder(
-      listenable: vm,
-      builder: (context, _) => PopScope(
-        canPop: vm.isFirst,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) vm.back();
-        },
-        child: Scaffold(
-          appBar: AppBar(
-            title: Text(l10n.trainingProfile),
-            actions: [
-              TextButton(onPressed: _close, child: Text(l10n.later)),
-              const SizedBox(width: AppTheme.space2),
-            ],
-          ),
-          body: SafeArea(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 640),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    children: [
-                      _Header(vm: vm),
-                      Expanded(
-                        child: AnimatedSwitcher(
-                          duration: AppTheme.medium,
-                          switchInCurve: Curves.easeOutCubic,
-                          transitionBuilder: (child, animation) =>
-                              FadeTransition(
-                                opacity: animation,
-                                child: SlideTransition(
-                                  position: Tween(
-                                    begin: const Offset(0.06, 0),
-                                    end: Offset.zero,
-                                  ).animate(animation),
-                                  child: child,
-                                ),
-                              ),
-                          child: ListView(
-                            key: ValueKey(vm.step),
-                            padding: const EdgeInsets.fromLTRB(
-                              AppTheme.space4,
-                              AppTheme.space2,
-                              AppTheme.space4,
-                              AppTheme.space4,
-                            ),
-                            children: switch (vm.step) {
-                              TrainingStep.lifestyle => _lifestyle(context),
-                              TrainingStep.availability => _availability(
-                                context,
-                              ),
-                              TrainingStep.health => _health(context),
-                              TrainingStep.strength => _strength(context),
-                            },
+    final vm = ref.watch(trainingQuestionnaireProvider);
+    return PopScope(
+      canPop: vm.isFirst,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) q.back();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.trainingProfile),
+          actions: [
+            TextButton(onPressed: _close, child: Text(l10n.later)),
+            const SizedBox(width: AppTheme.space2),
+          ],
+        ),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  children: [
+                    _Header(vm: vm),
+                    Expanded(
+                      child: AnimatedSwitcher(
+                        duration: AppTheme.medium,
+                        switchInCurve: Curves.easeOutCubic,
+                        transitionBuilder: (child, animation) => FadeTransition(
+                          opacity: animation,
+                          child: SlideTransition(
+                            position: Tween(
+                              begin: const Offset(0.06, 0),
+                              end: Offset.zero,
+                            ).animate(animation),
+                            child: child,
                           ),
                         ),
+                        child: ListView(
+                          key: ValueKey(vm.step),
+                          padding: const EdgeInsets.fromLTRB(
+                            AppTheme.space4,
+                            AppTheme.space2,
+                            AppTheme.space4,
+                            AppTheme.space4,
+                          ),
+                          children: switch (vm.step) {
+                            TrainingStep.lifestyle => _lifestyle(context),
+                            TrainingStep.availability => _availability(context),
+                            TrainingStep.health => _health(context),
+                            TrainingStep.strength => _strength(context),
+                          },
+                        ),
                       ),
-                      _Footer(
-                        vm: vm,
-                        onNext: _next,
-                        problem: switch (vm.problem) {
-                          null => null,
-                          StepProblem.missingChoice => l10n.errRequired,
-                          StepProblem.noDays => l10n.errPickDay,
-                          StepProblem.noLifts => l10n.errAtLeastOneLift,
-                          StepProblem.incompleteLift => l10n.errFillBoth,
-                        },
-                        errorColor: theme.colorScheme.error,
-                      ),
-                    ],
-                  ),
+                    ),
+                    _Footer(
+                      vm: vm,
+                      onNext: _next,
+                      onBack: q.back,
+                      problem: switch (vm.problem) {
+                        null => null,
+                        StepProblem.missingChoice => l10n.errRequired,
+                        StepProblem.noDays => l10n.errPickDay,
+                        StepProblem.noLifts => l10n.errAtLeastOneLift,
+                        StepProblem.incompleteLift => l10n.errFillBoth,
+                      },
+                      errorColor: theme.colorScheme.error,
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -220,7 +217,7 @@ class _TrainingProfileScreenState extends State<TrainingProfileScreen> {
                 showCheckmark: false,
                 label: Text(l10n.schedule(s)),
                 selected: vm.schedule == s,
-                onSelected: (_) => vm.update(() => vm.schedule = s),
+                onSelected: (_) => q.setSchedule(s),
               ),
           ],
         ),
@@ -236,7 +233,7 @@ class _TrainingProfileScreenState extends State<TrainingProfileScreen> {
                 icon: TrainingIcons.occupation(o),
                 title: l10n.occupation(o),
                 selected: vm.occupation == o,
-                onTap: () => vm.update(() => vm.occupation = o),
+                onTap: () => q.setOccupation(o),
               ),
           ],
         ),
@@ -250,7 +247,7 @@ class _TrainingProfileScreenState extends State<TrainingProfileScreen> {
           max: 80,
           divisions: 16,
           label: l10n.hoursPerWeek(vm.workHours),
-          onChanged: (v) => vm.update(() => vm.workHours = v.round()),
+          onChanged: (v) => q.setWorkHours(v.round()),
         ),
       ),
       QuestionCard(
@@ -263,7 +260,7 @@ class _TrainingProfileScreenState extends State<TrainingProfileScreen> {
           max: 12,
           divisions: 16,
           label: l10n.hoursValue(context.fmt.number(vm.sleepHours)),
-          onChanged: (v) => vm.update(() => vm.sleepHours = v),
+          onChanged: (v) => q.setSleepHours(v),
         ),
       ),
       QuestionCard(
@@ -278,7 +275,7 @@ class _TrainingProfileScreenState extends State<TrainingProfileScreen> {
           max: 25000,
           divisions: 50,
           label: context.fmt.number(vm.dailySteps, decimals: 0),
-          onChanged: (v) => vm.update(() => vm.dailySteps = v.round()),
+          onChanged: (v) => q.setDailySteps(v.round()),
         ),
       ),
     ];
@@ -307,7 +304,7 @@ class _TrainingProfileScreenState extends State<TrainingProfileScreen> {
                     label: fmt.weekdayShort(d),
                     size: size,
                     selected: vm.days.contains(d),
-                    onTap: () => vm.toggleDay(d),
+                    onTap: () => q.toggleDay(d),
                   ),
               ],
             );
@@ -324,7 +321,7 @@ class _TrainingProfileScreenState extends State<TrainingProfileScreen> {
           max: 180,
           divisions: 32,
           label: l10n.minutesValue(vm.minutes),
-          onChanged: (v) => vm.update(() => vm.minutes = v.round()),
+          onChanged: (v) => q.setMinutes(v.round()),
         ),
       ),
       AnimatedSwitcher(
@@ -373,7 +370,7 @@ class _TrainingProfileScreenState extends State<TrainingProfileScreen> {
                 title: l10n.level(e),
                 subtitle: l10n.levelInfo(e),
                 selected: vm.level == e,
-                onTap: () => vm.update(() => vm.level = e),
+                onTap: () => q.setLevel(e),
               ),
           ],
         ),
@@ -393,14 +390,14 @@ class _TrainingProfileScreenState extends State<TrainingProfileScreen> {
                   FilterChip(
                     label: Text(l10n.area(a)),
                     selected: vm.injuries.containsKey(a),
-                    onSelected: (_) => vm.toggleInjury(a),
+                    onSelected: (_) => q.toggleInjury(a),
                   ),
               ],
             ),
             for (final injury in vm.injuries.values)
               FadeSlideIn(
                 key: ValueKey(injury.bodyArea),
-                child: _InjuryEditor(injury: injury, onChanged: vm.setInjury),
+                child: _InjuryEditor(injury: injury, onChanged: q.setInjury),
               ),
           ],
         ),
@@ -434,7 +431,7 @@ class _TrainingProfileScreenState extends State<TrainingProfileScreen> {
                       showCheckmark: false,
                       label: Text(l10n.activity(a)),
                       selected: vm.activities.contains(a),
-                      onSelected: (_) => vm.toggleActivity(a),
+                      onSelected: (_) => q.toggleActivity(a),
                     ),
                 ],
               ),
@@ -481,7 +478,7 @@ class _TrainingProfileScreenState extends State<TrainingProfileScreen> {
                 contentPadding: EdgeInsets.zero,
                 title: Text(l10n.calibrationPlan),
                 value: vm.planCalibration,
-                onChanged: (v) => vm.update(() => vm.planCalibration = v),
+                onChanged: (v) => q.setPlanCalibration(v),
               ),
             ],
           ),
@@ -510,7 +507,7 @@ class _TrainingProfileScreenState extends State<TrainingProfileScreen> {
 class _Header extends StatelessWidget {
   const _Header({required this.vm});
 
-  final TrainingProfileViewModel vm;
+  final QuestionnaireState vm;
 
   @override
   Widget build(BuildContext context) {
@@ -583,12 +580,14 @@ class _Footer extends StatelessWidget {
   const _Footer({
     required this.vm,
     required this.onNext,
+    required this.onBack,
     required this.problem,
     required this.errorColor,
   });
 
-  final TrainingProfileViewModel vm;
+  final QuestionnaireState vm;
   final VoidCallback onNext;
+  final VoidCallback onBack;
   final String? problem;
   final Color errorColor;
 
@@ -635,7 +634,7 @@ class _Footer extends StatelessWidget {
                       minimumSize: const Size(64, 48),
                       shape: const StadiumBorder(),
                     ),
-                    onPressed: vm.saving ? null : vm.back,
+                    onPressed: vm.saving ? null : onBack,
                     icon: const Icon(Icons.arrow_back),
                     label: Text(l10n.back),
                   ),

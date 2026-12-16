@@ -1,27 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
 
 import '../../routing/routes.dart';
 import '../core/app_theme.dart';
 import '../core/labels.dart';
 import '../core/widgets/state_views.dart';
 import 'calendar_view.dart';
-import 'coach_view_model.dart';
+import 'coach_providers.dart';
 import 'plan_details.dart';
 import 'progress_view.dart';
 import 'today_view.dart';
 
 /// Tab 1: the coach. Today's checklist, the calendar of faces, progress
 /// predictions and the plan.
-class CoachScreen extends StatelessWidget {
+class CoachScreen extends ConsumerWidget {
   const CoachScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final vm = context.watch<CoachViewModel>();
-    final ready = vm.status == CoachStatus.ready;
+    final coach = ref.watch(coachProvider);
+    // While build() runs again the previous state stays (no flicker); a
+    // thrown error (e.g. storage) shows the error view.
+    final status = switch (coach) {
+      AsyncValue(hasValue: true, :final value) => value!.status,
+      AsyncValue(hasError: true) => CoachStatus.error,
+      _ => CoachStatus.loading,
+    };
+    final ready = status == CoachStatus.ready;
     return DefaultTabController(
       length: 4,
       child: Scaffold(
@@ -42,11 +49,11 @@ class CoachScreen extends StatelessWidget {
         ),
         body: AnimatedSwitcher(
           duration: AppTheme.medium,
-          child: switch (vm.status) {
+          child: switch (status) {
             CoachStatus.loading => const LoadingView(),
             CoachStatus.error => ErrorView(
               message: l10n.errorStorage,
-              onRetry: vm.load,
+              onRetry: () => ref.invalidate(coachProvider),
             ),
             CoachStatus.needsTrainingProfile => EmptyView(
               key: const ValueKey('profile'),
@@ -136,13 +143,12 @@ class _NoPlan extends StatelessWidget {
   }
 }
 
-class _PlanTab extends StatelessWidget {
+class _PlanTab extends ConsumerWidget {
   const _PlanTab();
 
   @override
-  Widget build(BuildContext context) {
-    final vm = context.watch<CoachViewModel>();
-    final plan = vm.plan;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final plan = ref.watch(coachStateProvider)?.plan;
     if (plan == null) return const SizedBox.shrink();
     return PlanDetails(
       summary: PlanSummary.fromStored(plan),

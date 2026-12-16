@@ -1,31 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
 
-import '../../data/repositories/training_profile_repository.dart';
 import '../../domain/calibration_plan.dart';
 import '../../domain/models/enums.dart';
 import '../../domain/models/training_enums.dart';
 import '../../domain/models/training_profile.dart';
 import '../../domain/validation.dart';
 import '../../routing/routes.dart';
-import '../../utils/result.dart';
 import '../../utils/units.dart';
 import '../core/app_theme.dart';
 import '../core/labels.dart';
-import '../core/view_models/session_controller.dart';
-import '../core/view_models/training_profile_controller.dart';
+import '../core/state/session_provider.dart';
+import '../core/state/training_profile_provider.dart';
 import '../core/widgets/dialogs.dart';
 import '../core/widgets/state_views.dart';
+import 'calibration_provider.dart';
 import 'training_widgets.dart';
 
 /// Records a beginner's calibration session: for each dumbbell movement, the
 /// weight, the reps and how many more reps were left (RIR).
-class CalibrationScreen extends StatefulWidget {
+class CalibrationScreen extends ConsumerStatefulWidget {
   const CalibrationScreen({super.key});
 
   @override
-  State<CalibrationScreen> createState() => _CalibrationScreenState();
+  ConsumerState<CalibrationScreen> createState() => _CalibrationScreenState();
 }
 
 class _Entry {
@@ -41,11 +40,10 @@ class _Entry {
   }
 }
 
-class _CalibrationScreenState extends State<CalibrationScreen> {
-  late final WeightUnit _unit = context.read<SessionController>().unit;
+class _CalibrationScreenState extends ConsumerState<CalibrationScreen> {
+  late final WeightUnit _unit = ref.read(weightUnitProvider);
   final _formKey = GlobalKey<FormState>();
   final _entries = {for (final m in CalibrationPlan.movements) m: _Entry()};
-  bool _saving = false;
   String? _problem;
 
   @override
@@ -91,30 +89,23 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
       );
       return;
     }
-    final controller = context.read<TrainingProfileController>();
-    final session = controller.profile?.calibration;
-    if (session == null || !session.isPlanned) return;
-    setState(() => _saving = true);
-    final result = await context
-        .read<TrainingProfileRepository>()
-        .completeCalibration(session.id, sets, day: DateTime.now());
+    final planned = ref.read(trainingProfileProvider).value?.calibration;
+    if (planned == null || !planned.isPlanned) return;
+    final error = await ref.read(calibrationProvider.notifier).save(sets);
     if (!mounted) return;
-    setState(() => _saving = false);
-    switch (result) {
-      case Ok():
-        await controller.load();
-        if (!mounted) return;
-        showMessage(context, l10n.calibrationSaved);
-        context.canPop() ? context.pop() : context.go(Routes.coach);
-      case Error(:final error):
-        showMessage(context, l10n.error(error));
+    if (error != null) {
+      showMessage(context, l10n.error(error));
+      return;
     }
+    showMessage(context, l10n.calibrationSaved);
+    context.canPop() ? context.pop() : context.go(Routes.coach);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    final saving = ref.watch(calibrationProvider);
     final maxInUnit = Units.fromKg(Validation.maxLiftKg, _unit).floorToDouble();
     return Scaffold(
       appBar: AppBar(title: Text(l10n.calibrationRecord)),
@@ -240,7 +231,7 @@ class _CalibrationScreenState extends State<CalibrationScreen> {
                       ),
                     ),
                   FilledButton.icon(
-                    onPressed: _saving ? null : _save,
+                    onPressed: saving ? null : _save,
                     icon: const Icon(Icons.check),
                     label: Text(l10n.save),
                   ),

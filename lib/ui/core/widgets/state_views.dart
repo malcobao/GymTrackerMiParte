@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../app_theme.dart';
 import '../labels.dart';
-import '../view_models/view_state.dart';
 
 /// Shown while a screen's data is loading.
 class LoadingView extends StatelessWidget {
@@ -91,18 +91,23 @@ class ErrorView extends StatelessWidget {
   }
 }
 
-/// Shows the right view for a [ViewState] and cross-fades between them.
+/// Shows the right view for an [AsyncValue] of a list (loading, empty,
+/// error or the data) and cross-fades between them.
+///
+/// While a provider reloads (e.g. after a write to the database) Riverpod
+/// keeps the previous data, so the list stays on screen instead of flashing
+/// a spinner (`skipLoadingOnRefresh`).
 class StateSwitcher<T> extends StatelessWidget {
   const StateSwitcher({
-    required this.state,
+    required this.value,
     required this.loaded,
     required this.empty,
     this.onRetry,
     super.key,
   });
 
-  final ViewState<T> state;
-  final Widget Function(T data) loaded;
+  final AsyncValue<List<T>> value;
+  final Widget Function(List<T> data) loaded;
   final Widget empty;
   final VoidCallback? onRetry;
 
@@ -111,19 +116,19 @@ class StateSwitcher<T> extends StatelessWidget {
     return AnimatedSwitcher(
       duration: AppTheme.medium,
       switchInCurve: Curves.easeOut,
-      child: switch (state) {
-        Loading() => const LoadingView(key: ValueKey('loading')),
-        Empty() => KeyedSubtree(key: const ValueKey('empty'), child: empty),
-        Failed(:final error) => ErrorView(
+      child: value.when(
+        loading: () => const LoadingView(key: ValueKey('loading')),
+        error: (error, _) => ErrorView(
           key: const ValueKey('failed'),
-          message: context.l10n.error(error),
+          message: context.l10n.error(
+            error is Exception ? error : Exception(error),
+          ),
           onRetry: onRetry,
         ),
-        Loaded(:final data) => KeyedSubtree(
-          key: const ValueKey('loaded'),
-          child: loaded(data),
-        ),
-      },
+        data: (data) => data.isEmpty
+            ? KeyedSubtree(key: const ValueKey('empty'), child: empty)
+            : KeyedSubtree(key: const ValueKey('loaded'), child: loaded(data)),
+      ),
     );
   }
 }

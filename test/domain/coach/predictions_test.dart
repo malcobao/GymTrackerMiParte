@@ -185,4 +185,74 @@ void main() {
       expect(next(current: 0, used: 0, inc: 0), 0); // bodyweight
     });
   });
+
+  group('robust trend (model improvement)', () {
+    // Weekly weigh-ins going down 0.5 kg a week, with one typo (85 → 58).
+    final clean = [for (var w = 0; w < 6; w++) (w * 7.0, 85 - 0.5 * w)];
+    final withOutlier = [...clean]..[2] = (14.0, 58.0);
+
+    test('Theil–Sen ignores one wrong point; least squares does not', () {
+      expect(RobustTrend.slope(clean) * 7, closeTo(-0.5, 1e-9));
+      expect(RobustTrend.slope(withOutlier) * 7, closeTo(-0.5, 1e-9));
+      // Least squares is dragged far away by the single typo.
+      expect(
+        (LinearTrend.slope(withOutlier) * 7 + 0.5).abs(),
+        greaterThan(0.5),
+      );
+    });
+
+    test('median and robust scale', () {
+      expect(RobustTrend.median([3, 1, 2]), 2);
+      expect(RobustTrend.median([4, 1, 2, 3]), 2.5);
+      final fit = RobustTrend.fit(clean)!;
+      expect(fit.residualScale, closeTo(0, 1e-9)); // a perfect line
+      expect(fit.halfWidth(50), isNull); // no scatter → no interval
+      expect(RobustTrend.fit([(1, 1), (1, 2)]), isNull); // same x
+    });
+
+    test('the interval grows with scatter and with distance', () {
+      List<(double, double)> noisy(double amp) => [
+        for (var i = 0; i < 8; i++)
+          (i * 7.0, 100 + 0.3 * i * 7 + (i.isEven ? amp : -amp)),
+      ];
+      final low = RobustTrend.fit(noisy(0.5))!;
+      final high = RobustTrend.fit(noisy(2))!;
+      expect(high.halfWidth(56)!, greaterThan(low.halfWidth(56)!));
+      expect(low.halfWidth(84)!, greaterThan(low.halfWidth(56)!));
+      expect(low.slope, closeTo(0.3, 0.05));
+    });
+
+    test('Student t quantiles', () {
+      expect(TrendFit.studentT975(1), 12.706);
+      expect(TrendFit.studentT975(11), 2.228); // nearest below: 10
+      expect(TrendFit.studentT975(100), 1.96);
+    });
+
+    test('strength forecast uses the history interval when it can', () {
+      final d = DateTime(2026, 10, 1);
+      final history = [
+        for (var i = 0; i < 6; i++)
+          (d.add(Duration(days: 7 * i)), 100.0 + 2 * i + (i.isEven ? 1 : -1)),
+      ];
+      final trend = StrengthProjection.historyTrend(history)!;
+      expect(trend.slopePerWeek, closeTo(2, 0.5));
+      final withHistory = StrengthProjection.at(
+        oneRepMaxKg: 110,
+        weeks: 4,
+        level: ExperienceLevel.intermediate,
+        slopePerWeek: trend.slopePerWeek,
+        history: trend,
+      );
+      final typical = StrengthProjection.at(
+        oneRepMaxKg: 110,
+        weeks: 4,
+        level: ExperienceLevel.intermediate,
+        slopePerWeek: trend.slopePerWeek,
+      );
+      expect(withHistory.value, typical.value); // same centre
+      final half = trend.fit.halfWidth(trend.lastDay + 28)!;
+      expect(withHistory.high - withHistory.value, closeTo(half, 1e-9));
+      expect(withHistory.value - withHistory.low, closeTo(half, 1e-9));
+    });
+  });
 }

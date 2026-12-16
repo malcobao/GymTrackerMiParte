@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
 
 import '../../data/errors/app_exception.dart';
-import '../../data/repositories/routine_repository.dart';
 import '../../domain/models/exercise.dart';
 import '../../routing/routes.dart';
 import '../core/app_theme.dart';
@@ -11,36 +10,33 @@ import '../core/labels.dart';
 import '../core/widgets/dialogs.dart';
 import '../core/widgets/state_views.dart';
 import 'exercise_dialog.dart';
-import 'routine_detail_view_model.dart';
+import 'routine_detail_providers.dart';
 
 enum _Action { edit, archive, restore, delete }
 
 /// The exercises of one routine: add, edit, reorder (drag), archive,
 /// restore, delete; start today's workout.
-class RoutineDetailScreen extends StatefulWidget {
+class RoutineDetailScreen extends ConsumerStatefulWidget {
   const RoutineDetailScreen({required this.routineId, super.key});
 
   final int routineId;
 
   @override
-  State<RoutineDetailScreen> createState() => _RoutineDetailScreenState();
+  ConsumerState<RoutineDetailScreen> createState() =>
+      _RoutineDetailScreenState();
 }
 
-class _RoutineDetailScreenState extends State<RoutineDetailScreen> {
-  late final vm = RoutineDetailViewModel(
-    context.read<RoutineRepository>(),
-    routineId: widget.routineId,
-  )..load();
+class _RoutineDetailScreenState extends ConsumerState<RoutineDetailScreen> {
+  int get _id => widget.routineId;
 
-  @override
-  void dispose() {
-    vm.dispose();
-    super.dispose();
-  }
+  /// The actions of this routine's screen (family argument = routine id).
+  RoutineDetailNotifier get vm => ref.read(routineDetailProvider(_id).notifier);
+
+  List<String> get _takenNames => ref.read(activeExerciseNamesProvider(_id));
 
   Future<void> _add() async {
     final l10n = context.l10n;
-    final draft = await showExerciseDialog(context, takenNames: vm.activeNames);
+    final draft = await showExerciseDialog(context, takenNames: _takenNames);
     if (draft == null || !mounted) return;
     _report(await vm.add(draft), l10n.exerciseAdded);
   }
@@ -50,7 +46,7 @@ class _RoutineDetailScreenState extends State<RoutineDetailScreen> {
     final draft = await showExerciseDialog(
       context,
       existing: exercise,
-      takenNames: vm.activeNames,
+      takenNames: _takenNames,
     );
     if (draft == null || !mounted) return;
     _report(await vm.update(exercise.id, draft), l10n.exerciseUpdated);
@@ -112,90 +108,87 @@ class _RoutineDetailScreenState extends State<RoutineDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return ListenableBuilder(
-      listenable: vm,
-      builder: (context, _) => Scaffold(
-        appBar: AppBar(
-          title: Text(
-            vm.showArchived
-                ? l10n.archivedExercises
-                : (vm.routine?.name ?? l10n.routine),
+    final showArchived = ref.watch(routineDetailProvider(_id));
+    final query = (routineId: _id, archived: showArchived);
+    final routineName = ref.watch(routineProvider(_id)).value?.name;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          showArchived ? l10n.archivedExercises : (routineName ?? l10n.routine),
+        ),
+        actions: [
+          IconButton(
+            tooltip: l10n.archivedExercises,
+            isSelected: showArchived,
+            icon: const Icon(Icons.inventory_2_outlined),
+            selectedIcon: const Icon(Icons.inventory_2),
+            onPressed: vm.toggleArchived,
           ),
-          actions: [
+          if (!showArchived)
             IconButton(
-              tooltip: l10n.archivedExercises,
-              isSelected: vm.showArchived,
-              icon: const Icon(Icons.inventory_2_outlined),
-              selectedIcon: const Icon(Icons.inventory_2),
-              onPressed: vm.toggleArchived,
+              tooltip: l10n.addExercise,
+              icon: const Icon(Icons.add),
+              onPressed: _add,
             ),
-            if (!vm.showArchived)
-              IconButton(
-                tooltip: l10n.addExercise,
-                icon: const Icon(Icons.add),
-                onPressed: _add,
+        ],
+      ),
+      body: StateSwitcher(
+        value: ref.watch(exercisesProvider(query)),
+        onRetry: () => ref.invalidate(exercisesProvider(query)),
+        empty: showArchived
+            ? EmptyView(message: l10n.noArchivedExercises)
+            : EmptyView(
+                message: l10n.noExercises,
+                icon: Icons.fitness_center,
+                actionLabel: l10n.addExercise,
+                onAction: _add,
+              ),
+        loaded: (exercises) => Column(
+          children: [
+            Expanded(
+              child: ReorderableListView.builder(
+                padding: const EdgeInsets.only(top: AppTheme.space2),
+                buildDefaultDragHandles: false,
+                itemCount: exercises.length,
+                onReorderItem: (from, to) async {
+                  final error = await ref
+                      .read(exercisesProvider(query).notifier)
+                      .move(from, to);
+                  if (error != null) _report(error, '');
+                },
+                itemBuilder: (context, i) => FadeSlideIn(
+                  key: ValueKey(exercises[i].id),
+                  index: i,
+                  child: _ExerciseTile(
+                    index: i,
+                    exercise: exercises[i],
+                    onTap: exercises[i].archived
+                        ? null
+                        : () => _edit(exercises[i]),
+                    onProgress: () => context.push(
+                      Routes.progress(exercises[i].id),
+                      extra: exercises[i].name,
+                    ),
+                    onAction: (a) => _onAction(a, exercises[i]),
+                  ),
+                ),
+              ),
+            ),
+            if (!showArchived)
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppTheme.space4),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      icon: const Icon(Icons.play_arrow_rounded),
+                      label: Text(l10n.startWorkout),
+                      onPressed: () => context.push(Routes.workout(_id)),
+                    ),
+                  ),
+                ),
               ),
           ],
-        ),
-        body: StateSwitcher(
-          state: vm.state,
-          onRetry: vm.load,
-          empty: vm.showArchived
-              ? EmptyView(message: l10n.noArchivedExercises)
-              : EmptyView(
-                  message: l10n.noExercises,
-                  icon: Icons.fitness_center,
-                  actionLabel: l10n.addExercise,
-                  onAction: _add,
-                ),
-          loaded: (exercises) => Column(
-            children: [
-              Expanded(
-                child: ReorderableListView.builder(
-                  padding: const EdgeInsets.only(top: AppTheme.space2),
-                  buildDefaultDragHandles: false,
-                  itemCount: exercises.length,
-                  onReorderItem: (from, to) async {
-                    final error = await vm.move(from, to);
-                    if (error != null) _report(error, '');
-                  },
-                  itemBuilder: (context, i) => FadeSlideIn(
-                    key: ValueKey(exercises[i].id),
-                    index: i,
-                    child: _ExerciseTile(
-                      index: i,
-                      exercise: exercises[i],
-                      onTap: exercises[i].archived
-                          ? null
-                          : () => _edit(exercises[i]),
-                      onProgress: () => context.push(
-                        Routes.progress(exercises[i].id),
-                        extra: exercises[i].name,
-                      ),
-                      onAction: (a) => _onAction(a, exercises[i]),
-                    ),
-                  ),
-                ),
-              ),
-              if (!vm.showArchived)
-                SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppTheme.space4),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        icon: const Icon(Icons.play_arrow_rounded),
-                        label: Text(l10n.startWorkout),
-                        onPressed: () async {
-                          await context.push(Routes.workout(vm.routineId));
-                          await vm.load();
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
         ),
       ),
     );

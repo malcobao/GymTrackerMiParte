@@ -47,3 +47,9 @@ code stays consistent with it.
 | 2026-12-02 | Each strength day of the plan is a real routine, and ticks write real `workout_sets` | Keeps the original screens (workout, statistics, reports) working with the plan |
 | 2026-12-02 | Calendar faces with Material "sentiment" icons, not emoji characters | Same look on every platform and offline (emoji fonts are not guaranteed on the web) |
 | 2026-12-02 | Coach becomes the first tab | Daily tracking is the main use; the original tabs stay unchanged |
+| 2026-12-16 | **State management fully in Riverpod 3** (`flutter_riverpod`); `provider` and every `ChangeNotifier` removed | Final exam requirement; compile-safe dependency injection, overrides for tests, automatic recomputation of derived state |
+| 2026-12-16 | `databaseRevisionProvider` (a counter bumped by the repositories through `DatabaseChanges`) replaces the ChangeNotifier observer; data providers `watch` it | One write refreshes every screen, with no listeners to add or remove by hand |
+| 2026-12-16 | Read-only data as `FutureProvider` (+ `family`/`autoDispose`), screen parameters and actions as `Notifier`, the coach as `AsyncNotifier<CoachState>` with an immutable state | Each piece of state has one owner and one type; the coach recomputes whenever any input changes |
+| 2026-12-16 | Text controllers and other ephemeral form state stay in `ConsumerStatefulWidget` | Only the widget needs them; global state for them would add code without benefit |
+| 2026-12-16 | Riverpod's automatic retry turned off (`retry: noRetry`) | Local database: a retry would fail the same way; screens offer "Try again" |
+| 2026-12-16 | **Model improvement:** Theil–Sen robust trend for the weigh-ins and the 1RM history, and an approximate 95 % prediction interval (Student t, 1.4826·MAD scale) for strength forecasts from 4+ logged days | One wrong weigh-in or bad day no longer bends the prediction; the range reflects the user's own scatter instead of a fixed ±% |

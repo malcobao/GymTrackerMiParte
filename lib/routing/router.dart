@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../ui/coach/coach_screen.dart';
 import '../ui/coach/plan_preview_screen.dart';
 import '../ui/core/app_theme.dart';
 import '../ui/core/labels.dart';
-import '../ui/core/view_models/session_controller.dart';
+import '../ui/core/state/session_provider.dart';
 import '../ui/core/widgets/state_views.dart';
 import '../ui/profile/profile_form_screen.dart';
 import '../ui/progress/progress_screen.dart';
@@ -20,12 +21,35 @@ import '../ui/training_profile/training_profile_screen.dart';
 import '../ui/workout/workout_screen.dart';
 import 'routes.dart';
 
-/// Builds the router. It re-checks [redirect] whenever [session] changes:
-/// no profile → onboarding; profile saved → the app.
-GoRouter createRouter(SessionController session) => GoRouter(
+/// The app's router, created once. It re-checks [redirect] whenever
+/// [sessionStatusProvider] changes: no profile → onboarding; profile saved
+/// → the app.
+///
+/// go_router listens to a [Listenable], so a small [ValueNotifier] is
+/// bumped from `ref.listen` (the bridge between Riverpod and go_router).
+final routerProvider = Provider<GoRouter>((ref) {
+  final refresh = ValueNotifier(0);
+  ref.listen(sessionStatusProvider, (_, _) => refresh.value++);
+  final router = _createRouter(
+    refresh: refresh,
+    status: () => ref.read(sessionStatusProvider),
+    retry: () => ref.read(sessionProvider.notifier).reload(),
+  );
+  ref.onDispose(() {
+    router.dispose();
+    refresh.dispose();
+  });
+  return router;
+});
+
+GoRouter _createRouter({
+  required Listenable refresh,
+  required SessionStatus Function() status,
+  required VoidCallback retry,
+}) => GoRouter(
   initialLocation: Routes.coach,
-  refreshListenable: session,
-  redirect: (context, state) => redirect(session.status, state.matchedLocation),
+  refreshListenable: refresh,
+  redirect: (context, state) => redirect(status(), state.matchedLocation),
   routes: [
     GoRoute(
       path: Routes.loading,
@@ -34,10 +58,7 @@ GoRouter createRouter(SessionController session) => GoRouter(
     GoRoute(
       path: Routes.startupError,
       builder: (context, _) => Scaffold(
-        body: ErrorView(
-          message: context.l10n.errorStorage,
-          onRetry: session.load,
-        ),
+        body: ErrorView(message: context.l10n.errorStorage, onRetry: retry),
       ),
     ),
     GoRoute(

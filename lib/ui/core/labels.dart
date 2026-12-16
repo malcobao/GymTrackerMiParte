@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
 
 import '../../data/errors/app_exception.dart';
 import '../../domain/coach/contracts.dart';
@@ -13,7 +12,6 @@ import '../../domain/statistics.dart';
 import '../../domain/validation.dart';
 import '../../l10n/app_localizations.dart';
 import '../../utils/units.dart';
-import 'view_models/session_controller.dart';
 
 export '../../l10n/app_localizations.dart';
 
@@ -23,14 +21,35 @@ extension ContextL10n on BuildContext {
   AppLocalizations get l10n => AppLocalizations.of(this);
   Fmt get fmt => Fmt(
     Localizations.localeOf(this).toLanguageTag(),
-    watch<SessionController>().unit,
+    WeightUnitScope.of(this),
   );
 
   /// Like [fmt], for callbacks (outside `build`).
   Fmt get fmtNow => Fmt(
     Localizations.localeOf(this).toLanguageTag(),
-    read<SessionController>().unit,
+    WeightUnitScope.read(this),
   );
+}
+
+/// Makes the user's weight unit available to `context.fmt` below every
+/// screen. The root widget fills it from `weightUnitProvider` (Riverpod), so
+/// formatting helpers that only have a [BuildContext] still rebuild when the
+/// unit changes (an [InheritedWidget] is how Flutter passes values down).
+class WeightUnitScope extends InheritedWidget {
+  const WeightUnitScope({required this.unit, required super.child, super.key});
+
+  final WeightUnit unit;
+
+  static WeightUnit of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<WeightUnitScope>()?.unit ??
+      WeightUnit.kg;
+
+  static WeightUnit read(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<WeightUnitScope>()?.unit ??
+      WeightUnit.kg;
+
+  @override
+  bool updateShouldNotify(WeightUnitScope oldWidget) => unit != oldWidget.unit;
 }
 
 /// Formats numbers, weights and dates for one locale and weight unit.

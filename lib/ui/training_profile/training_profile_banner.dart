@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
 
 import '../../routing/routes.dart';
 import '../core/app_theme.dart';
 import '../core/labels.dart';
-import '../core/view_models/training_profile_controller.dart';
+import '../core/state/training_profile_provider.dart';
 
 /// A reminder at the top of Routines while the training profile is not
 /// answered, or while a planned calibration has not been recorded. It
 /// disappears (animated) once there is nothing left to do.
-class TrainingProfileBanner extends StatelessWidget {
+class TrainingProfileBanner extends ConsumerWidget {
   const TrainingProfileBanner({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final profile = context.watch<TrainingProfileController>().profile;
+    final profile = ref.watch(trainingProfileProvider).value;
     final (title, text, action, route, icon) = switch (profile) {
       null => (null, null, null, null, null),
       final p when !p.isAnswered => (

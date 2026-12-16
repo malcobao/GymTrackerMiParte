@@ -127,12 +127,13 @@ void main() {
   group('training profile', () {
     late Database db;
     late DatabaseChanges changes;
+    var notified = 0;
     late SqliteTrainingProfileRepository repo;
     late SqliteProfileRepository profiles;
 
     setUp(() async {
       db = await openTestDatabase();
-      changes = DatabaseChanges();
+      changes = DatabaseChanges(() => notified++);
       repo = SqliteTrainingProfileRepository(db, changes);
       profiles = SqliteProfileRepository(db, changes);
       ok(await profiles.saveProfile(sampleProfile()));
@@ -146,8 +147,7 @@ void main() {
     });
 
     test('saves every answer in one go and reads it back', () async {
-      var notified = 0;
-      changes.addListener(() => notified++);
+      notified = 0;
       final p = ok(await repo.saveTrainingProfile(draft()));
       expect(notified, 1);
       expect(p.lifestyle!.workSchedule, WorkSchedule.night);

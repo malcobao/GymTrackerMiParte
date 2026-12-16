@@ -93,11 +93,12 @@ void main() {
     late Database db;
     late SqliteCoachRepository coach;
     late DatabaseChanges changes;
+    var notified = 0;
     final day = DateTime(2026, 12, 7); // a Monday
 
     setUp(() async {
       db = await openTestDatabase();
-      changes = DatabaseChanges();
+      changes = DatabaseChanges(() => notified++);
       coach = SqliteCoachRepository(db, changes);
       ok(await SqliteProfileRepository(db).saveProfile(sampleProfile()));
     });
@@ -146,8 +147,7 @@ void main() {
     });
 
     test('saving a plan creates its routines and prescriptions', () async {
-      var notified = 0;
-      changes.addListener(() => notified++);
+      notified = 0;
       final g = generated();
       final saved = ok(
         await coach.savePlan(g, spanish: true, today: DateTime(2026, 12, 2)),

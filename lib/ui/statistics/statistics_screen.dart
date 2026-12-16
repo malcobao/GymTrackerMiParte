@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/local/database_changes.dart';
-import '../../data/repositories/routine_repository.dart';
-import '../../data/repositories/workout_repository.dart';
 import '../../domain/statistics.dart';
 import '../core/app_theme.dart';
 import '../core/labels.dart';
@@ -11,45 +8,23 @@ import '../core/widgets/charts.dart';
 import '../core/widgets/filters.dart';
 import '../core/widgets/state_views.dart';
 import 'kpi_tile.dart';
-import 'statistics_view_model.dart';
+import '../core/state/lookups_provider.dart';
+import 'statistics_providers.dart';
 
 /// Tab 2: parametrisable statistics.
 ///
 /// Global parameters (top bar): period, routine, exercise, muscle group.
 /// Per-chart parameters: metric and grouping (progress over time), exercise
 /// (1RM), metric (muscle groups), ranking and size (top exercises).
-class StatisticsScreen extends StatefulWidget {
+class StatisticsScreen extends ConsumerWidget {
   const StatisticsScreen({super.key});
 
   @override
-  State<StatisticsScreen> createState() => _StatisticsScreenState();
-}
-
-class _StatisticsScreenState extends State<StatisticsScreen> {
-  late final vm = StatisticsViewModel(
-    routines: context.read<RoutineRepository>(),
-    workouts: context.read<WorkoutRepository>(),
-  )..load();
-
-  /// Reloads after any write to the database, even one made on another tab.
-  late final DatabaseChanges _changes = context.read<DatabaseChanges>();
-
-  @override
-  void initState() {
-    super.initState();
-    _changes.addListener(vm.load);
-  }
-
-  @override
-  void dispose() {
-    _changes.removeListener(vm.load);
-    vm.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final records = ref.watch(statisticsRecordsProvider);
+    // Re-runs the query (the filters stay as they are).
+    Future<void> reload() => ref.refresh(statisticsRecordsProvider.future);
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.navStatistics),
@@ -57,60 +32,57 @@ class _StatisticsScreenState extends State<StatisticsScreen> {
           IconButton(
             tooltip: l10n.tryAgain,
             icon: const Icon(Icons.refresh),
-            onPressed: vm.load,
+            onPressed: reload,
           ),
         ],
       ),
-      body: ListenableBuilder(
-        listenable: vm,
-        builder: (context, _) => RefreshIndicator(
-          onRefresh: vm.load,
-          child: CustomScrollView(
-            slivers: [
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppTheme.space4,
-                    AppTheme.space2,
-                    AppTheme.space4,
-                    AppTheme.space2,
-                  ),
-                  child: FilterBar(
-                    selection: vm.selection,
-                    lookups: vm.lookups,
-                    onChanged: vm.setSelection,
-                  ),
+      body: RefreshIndicator(
+        onRefresh: reload,
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppTheme.space4,
+                  AppTheme.space2,
+                  AppTheme.space4,
+                  AppTheme.space2,
+                ),
+                child: FilterBar(
+                  selection: ref.watch(statisticsFilterProvider),
+                  lookups: ref.watch(lookupsProvider).value ?? const Lookups(),
+                  onChanged: ref.read(statisticsFilterProvider.notifier).set,
                 ),
               ),
-              SliverToBoxAdapter(
-                child: StateSwitcher(
-                  state: vm.state,
-                  onRetry: vm.load,
-                  empty: SizedBox(
-                    height: 360,
-                    child: EmptyView(
-                      message: l10n.noData,
-                      icon: Icons.insights_outlined,
-                    ),
+            ),
+            SliverToBoxAdapter(
+              child: StateSwitcher(
+                value: records,
+                onRetry: reload,
+                empty: SizedBox(
+                  height: 360,
+                  child: EmptyView(
+                    message: l10n.noData,
+                    icon: Icons.insights_outlined,
                   ),
-                  loaded: (_) => _StatsBody(vm: vm),
                 ),
+                loaded: (_) => const _StatsBody(),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _StatsBody extends StatelessWidget {
-  const _StatsBody({required this.vm});
-
-  final StatisticsViewModel vm;
+class _StatsBody extends ConsumerWidget {
+  const _StatsBody();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final vm = ref.watch(statisticsProvider);
+    final params = ref.read(statisticsParamsProvider.notifier);
     final l10n = context.l10n;
     final fmt = context.fmt;
     final summary = vm.summary;
@@ -212,14 +184,14 @@ class _StatsBody extends StatelessWidget {
             value: vm.seriesMetric,
             options: Metric.values,
             optionLabel: l10n.metricLabel,
-            onSelected: vm.setSeriesMetric,
+            onSelected: params.setSeriesMetric,
           ),
           ChoicePill<Grouping>(
             label: l10n.groupBy,
             value: vm.grouping,
             options: Grouping.values,
             optionLabel: l10n.grouping,
-            onSelected: vm.setGrouping,
+            onSelected: params.setGrouping,
           ),
         ],
         child: SimpleBarChart(
@@ -242,7 +214,7 @@ class _StatsBody extends StatelessWidget {
               options: [for (final e in vm.exercisesInData) e.id],
               optionLabel: (id) =>
                   vm.exercisesInData.firstWhere((e) => e.id == id).name,
-              onSelected: vm.setOneRepMaxExercise,
+              onSelected: params.setOneRepMaxExercise,
             ),
         ],
         child: e1rm.isEmpty
@@ -265,7 +237,7 @@ class _StatsBody extends StatelessWidget {
             value: vm.muscleMetric,
             options: Metric.values,
             optionLabel: l10n.metricLabel,
-            onSelected: vm.setMuscleMetric,
+            onSelected: params.setMuscleMetric,
           ),
         ],
         child: DonutChart(
@@ -294,14 +266,14 @@ class _StatsBody extends StatelessWidget {
             value: vm.rankByOneRepMax,
             options: const [false, true],
             optionLabel: (b) => b ? l10n.rankOneRepMax : l10n.volume,
-            onSelected: vm.setRankByOneRepMax,
+            onSelected: params.setRankByOneRepMax,
           ),
           ChoicePill<int>(
             label: l10n.show,
             value: vm.topN,
             options: const [3, 5, 10],
             optionLabel: (n) => l10n.topN(n),
-            onSelected: vm.setTopN,
+            onSelected: params.setTopN,
           ),
         ],
         child: RankingBars(

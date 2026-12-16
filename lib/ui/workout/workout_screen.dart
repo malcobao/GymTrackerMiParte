@@ -1,22 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/repositories/routine_repository.dart';
-import '../../data/repositories/workout_repository.dart';
+import '../../config/providers.dart';
 import '../../domain/models/enums.dart';
+import '../../domain/models/user_profile.dart' show dayOf;
 import '../../domain/models/workout_set.dart';
 import '../../domain/validation.dart';
 import '../../utils/result.dart';
 import '../../utils/units.dart';
 import '../core/app_theme.dart';
 import '../core/labels.dart';
-import '../core/view_models/session_controller.dart';
+import '../core/state/session_provider.dart';
 import '../core/widgets/dialogs.dart';
 import '../core/widgets/state_views.dart';
-import 'workout_view_model.dart';
+import '../routines/routine_detail_providers.dart' show routineProvider;
+import 'workout_providers.dart';
 
 /// Logs today's sets of one routine.
-class WorkoutScreen extends StatefulWidget {
+class WorkoutScreen extends ConsumerStatefulWidget {
   const WorkoutScreen({required this.routineId, this.day, super.key});
 
   final int routineId;
@@ -25,54 +26,46 @@ class WorkoutScreen extends StatefulWidget {
   final DateTime? day;
 
   @override
-  State<WorkoutScreen> createState() => _WorkoutScreenState();
+  ConsumerState<WorkoutScreen> createState() => _WorkoutScreenState();
 }
 
-class _WorkoutScreenState extends State<WorkoutScreen> {
-  late final vm = WorkoutViewModel(
-    routines: context.read<RoutineRepository>(),
-    workouts: context.read<WorkoutRepository>(),
+class _WorkoutScreenState extends ConsumerState<WorkoutScreen> {
+  /// The day is fixed when the screen opens (the clock is a provider, so
+  /// tests can choose "today").
+  late final WorkoutQuery query = (
     routineId: widget.routineId,
-    day: widget.day,
-  )..load();
-
-  @override
-  void dispose() {
-    vm.dispose();
-    super.dispose();
-  }
+    day: dayOf(widget.day ?? ref.read(clockProvider)()),
+  );
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final fmt = context.fmt;
-    return ListenableBuilder(
-      listenable: vm,
-      builder: (context, _) => Scaffold(
-        appBar: AppBar(
-          title: Text(vm.routine?.name ?? l10n.routine),
-          bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(24),
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: AppTheme.space2),
-              child: Text(l10n.workoutOf(fmt.date(vm.day))),
-            ),
+    final routineName = ref.watch(routineProvider(query.routineId)).value?.name;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(routineName ?? l10n.routine),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(24),
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: AppTheme.space2),
+            child: Text(l10n.workoutOf(fmt.date(query.day))),
           ),
         ),
-        body: StateSwitcher(
-          state: vm.state,
-          onRetry: vm.load,
-          empty: EmptyView(message: l10n.noExercisesWorkout),
-          loaded: (items) => ListView.builder(
-            padding: const EdgeInsets.symmetric(vertical: AppTheme.space2),
-            itemCount: items.length,
-            itemBuilder: (context, i) => FadeSlideIn(
-              index: i,
-              child: _ExerciseCard(
-                key: ValueKey(items[i].exercise.id),
-                item: items[i],
-                vm: vm,
-              ),
+      ),
+      body: StateSwitcher(
+        value: ref.watch(workoutItemsProvider(query)),
+        onRetry: () => ref.invalidate(workoutItemsProvider(query)),
+        empty: EmptyView(message: l10n.noExercisesWorkout),
+        loaded: (items) => ListView.builder(
+          padding: const EdgeInsets.symmetric(vertical: AppTheme.space2),
+          itemCount: items.length,
+          itemBuilder: (context, i) => FadeSlideIn(
+            index: i,
+            child: _ExerciseCard(
+              key: ValueKey(items[i].exercise.id),
+              item: items[i],
+              query: query,
             ),
           ),
         ),
@@ -82,17 +75,19 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
 }
 
 /// One exercise: its logged sets and a form to log the next one.
-class _ExerciseCard extends StatefulWidget {
-  const _ExerciseCard({required this.item, required this.vm, super.key});
+class _ExerciseCard extends ConsumerStatefulWidget {
+  const _ExerciseCard({required this.item, required this.query, super.key});
 
   final WorkoutItem item;
-  final WorkoutViewModel vm;
+  final WorkoutQuery query;
 
   @override
-  State<_ExerciseCard> createState() => _ExerciseCardState();
+  ConsumerState<_ExerciseCard> createState() => _ExerciseCardState();
 }
 
-class _ExerciseCardState extends State<_ExerciseCard> {
+class _ExerciseCardState extends ConsumerState<_ExerciseCard> {
+  WorkoutNotifier get vm => ref.read(workoutProvider(widget.query).notifier);
+
   final _formKey = GlobalKey<FormState>();
   final _weight = TextEditingController();
   final _reps = TextEditingController();
@@ -102,7 +97,7 @@ class _ExerciseCardState extends State<_ExerciseCard> {
     super.initState();
     // Start from the last set: the next set is usually the same.
     if (widget.item.sets.lastOrNull case final last?) {
-      final unit = context.read<SessionController>().unit;
+      final unit = ref.read(weightUnitProvider);
       _weight.text = _plain(Units.fromKg(last.weightKg, unit));
       _reps.text = last.reps.toString();
     }
@@ -120,9 +115,9 @@ class _ExerciseCardState extends State<_ExerciseCard> {
 
   Future<void> _log() async {
     if (!_formKey.currentState!.validate()) return;
-    final unit = context.read<SessionController>().unit;
+    final unit = ref.read(weightUnitProvider);
     final l10n = context.l10n;
-    final result = await widget.vm.logSet(
+    final result = await vm.logSet(
       widget.item.exercise.id,
       Units.toKg(Validation.parseDecimal(_weight.text)!, unit),
       int.parse(_reps.text.trim()),
@@ -136,17 +131,13 @@ class _ExerciseCardState extends State<_ExerciseCard> {
 
   Future<void> _editSet(WorkoutSet set) async {
     final l10n = context.l10n;
-    final unit = context.read<SessionController>().unit;
+    final unit = ref.read(weightUnitProvider);
     final edited = await showDialog<({double weightKg, int reps})>(
       context: context,
       builder: (_) => _SetDialog(set: set, unit: unit),
     );
     if (edited == null || !mounted) return;
-    final result = await widget.vm.updateSet(
-      set.id,
-      edited.weightKg,
-      edited.reps,
-    );
+    final result = await vm.updateSet(set.id, edited.weightKg, edited.reps);
     if (!mounted) return;
     showMessage(context, switch (result) {
       Ok() => l10n.setUpdated,
@@ -156,7 +147,7 @@ class _ExerciseCardState extends State<_ExerciseCard> {
 
   Future<void> _deleteSet(WorkoutSet set) async {
     final l10n = context.l10n;
-    final result = await widget.vm.deleteSet(set.id);
+    final result = await vm.deleteSet(set.id);
     if (!mounted) return;
     showMessage(context, switch (result) {
       Ok() => l10n.setDeleted(set.setNumber),
@@ -171,6 +162,7 @@ class _ExerciseCardState extends State<_ExerciseCard> {
     final theme = Theme.of(context);
     final exercise = widget.item.exercise;
     final target = l10n.target(exercise);
+    final saving = ref.watch(workoutProvider(widget.query));
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppTheme.space4),
@@ -200,9 +192,7 @@ class _ExerciseCardState extends State<_ExerciseCard> {
                       trailing: IconButton(
                         tooltip: l10n.deleteSet(set.setNumber),
                         icon: const Icon(Icons.close),
-                        onPressed: widget.vm.saving
-                            ? null
-                            : () => _deleteSet(set),
+                        onPressed: saving ? null : () => _deleteSet(set),
                       ),
                     ),
                 ],
@@ -221,7 +211,7 @@ class _ExerciseCardState extends State<_ExerciseCard> {
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: FilledButton(
-                      onPressed: widget.vm.saving ? null : _log,
+                      onPressed: saving ? null : _log,
                       child: Text(l10n.logSet),
                     ),
                   ),
@@ -236,14 +226,14 @@ class _ExerciseCardState extends State<_ExerciseCard> {
 }
 
 /// Weight in the user's unit, limited like the database (0–1000 kg).
-class _WeightField extends StatelessWidget {
+class _WeightField extends ConsumerWidget {
   const _WeightField({required this.controller});
 
   final TextEditingController controller;
 
   @override
-  Widget build(BuildContext context) {
-    final unit = context.watch<SessionController>().unit;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final unit = ref.watch(weightUnitProvider);
     final l10n = context.l10n;
     return TextFormField(
       controller: controller,

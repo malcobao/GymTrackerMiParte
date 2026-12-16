@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/local/database_changes.dart';
-import '../../data/repositories/routine_repository.dart';
-import '../../data/repositories/workout_repository.dart';
 import '../../domain/reports.dart';
 import '../../domain/statistics.dart';
 import '../core/app_theme.dart';
@@ -13,7 +10,8 @@ import '../core/widgets/dialogs.dart';
 import '../core/widgets/filters.dart';
 import '../core/widgets/state_views.dart';
 import 'report_format.dart';
-import 'reports_view_model.dart';
+import '../core/state/lookups_provider.dart';
+import 'reports_providers.dart';
 
 /// Tab 3: configurable reports. The user chooses the report type, the
 /// filters (period, routine, exercise, muscle group), the grouping and the
@@ -26,42 +24,25 @@ const _icons = {
   ReportType.personalRecords: Icons.emoji_events_outlined,
 };
 
-class ReportsScreen extends StatefulWidget {
+class ReportsScreen extends ConsumerStatefulWidget {
   const ReportsScreen({super.key});
 
   @override
-  State<ReportsScreen> createState() => _ReportsScreenState();
+  ConsumerState<ReportsScreen> createState() => _ReportsScreenState();
 }
 
-class _ReportsScreenState extends State<ReportsScreen> {
-  late final vm = ReportsViewModel(
-    routines: context.read<RoutineRepository>(),
-    workouts: context.read<WorkoutRepository>(),
-  )..load();
+class _ReportsScreenState extends ConsumerState<ReportsScreen> {
+  ReportConfigNotifier get vm => ref.read(reportConfigProvider.notifier);
 
-  /// Reloads after any write to the database, even one made on another tab.
-  late final DatabaseChanges _changes = context.read<DatabaseChanges>();
-
-  @override
-  void initState() {
-    super.initState();
-    _changes.addListener(vm.load);
-  }
-
-  @override
-  void dispose() {
-    _changes.removeListener(vm.load);
-    vm.dispose();
-    super.dispose();
-  }
+  Future<void> _reload() => ref.refresh(reportRecordsProvider.future);
 
   Future<void> _copyCsv() async {
     final l10n = context.l10n;
     final csv = ReportFormatter(
       l10n,
       context.fmtNow,
-      vm.config.grouping,
-    ).csv(vm.table);
+      ref.read(reportConfigProvider).grouping,
+    ).csv(ref.read(reportTableProvider));
     await Clipboard.setData(ClipboardData(text: csv));
     if (mounted) showMessage(context, l10n.csvCopied);
   }
@@ -69,11 +50,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return ListenableBuilder(
-      listenable: vm,
-      builder: (context, _) {
-        final table = vm.table;
-        final config = vm.config;
+    return Builder(
+      builder: (context) {
+        final table = ref.watch(reportTableProvider);
+        final config = ref.watch(reportConfigProvider);
         return Scaffold(
           appBar: AppBar(
             title: Text(l10n.navReports),
@@ -86,7 +66,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
             ],
           ),
           body: RefreshIndicator(
-            onRefresh: vm.load,
+            onRefresh: _reload,
             child: ListView(
               padding: const EdgeInsets.only(bottom: AppTheme.space5),
               children: [
@@ -121,9 +101,13 @@ class _ReportsScreenState extends State<ReportsScreen> {
                         ),
                         const SizedBox(height: AppTheme.space3),
                         FilterBar(
-                          selection: vm.selection,
-                          lookups: vm.lookups,
-                          onChanged: vm.setSelection,
+                          selection: ref.watch(reportsFilterProvider),
+                          lookups:
+                              ref.watch(lookupsProvider).value ??
+                              const Lookups(),
+                          onChanged: ref
+                              .read(reportsFilterProvider.notifier)
+                              .set,
                         ),
                         const SizedBox(height: AppTheme.space2),
                         Wrap(
@@ -168,8 +152,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   ),
                 ),
                 StateSwitcher(
-                  state: vm.state,
-                  onRetry: vm.load,
+                  value: ref.watch(reportRecordsProvider),
+                  onRetry: _reload,
                   empty: Padding(
                     padding: const EdgeInsets.all(AppTheme.space5),
                     child: EmptyView(

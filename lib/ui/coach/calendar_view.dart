@@ -1,23 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
 
 import '../../domain/coach/predictions.dart';
 import '../core/app_theme.dart';
 import '../core/labels.dart';
 import '../core/widgets/state_views.dart';
-import 'coach_view_model.dart';
+import 'coach_providers.dart';
 import 'coach_widgets.dart';
 import 'plan_details.dart';
 
 /// The month as faces: happy (all done or more weight), neutral (part),
 /// sad (didn't go), with a star for cardio.
-class CalendarView extends StatelessWidget {
+class CalendarView extends ConsumerWidget {
   const CalendarView({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final vm = context.watch<CoachViewModel>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    // The month, the faces and the logs come from one CoachState, so they
+    // always match (the new month shows once its logs are loaded).
+    final vm = ref.watch(coachStateProvider)!;
+    final months = ref.read(coachMonthProvider.notifier);
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
@@ -48,7 +51,7 @@ class CalendarView extends StatelessWidget {
                     children: [
                       IconButton(
                         tooltip: l10n.previousMonth,
-                        onPressed: () => vm.showMonth(-1),
+                        onPressed: () => months.showMonth(-1),
                         icon: const Icon(Icons.chevron_left),
                       ),
                       Expanded(
@@ -64,7 +67,7 @@ class CalendarView extends StatelessWidget {
                       ),
                       IconButton(
                         tooltip: l10n.nextMonth,
-                        onPressed: () => vm.showMonth(1),
+                        onPressed: () => months.showMonth(1),
                         icon: const Icon(Icons.chevron_right),
                       ),
                     ],
@@ -167,13 +170,13 @@ class _Legend extends StatelessWidget {
   );
 }
 
-class _DayCell extends StatelessWidget {
+class _DayCell extends ConsumerWidget {
   const _DayCell({required this.date});
   final DateTime date;
 
   @override
-  Widget build(BuildContext context) {
-    final vm = context.watch<CoachViewModel>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final vm = ref.watch(coachStateProvider)!;
     final scheme = Theme.of(context).colorScheme;
     final today = date == vm.today;
     final outcome = vm.outcomeOn(date);
@@ -181,7 +184,7 @@ class _DayCell extends StatelessWidget {
     final planned = vm.plannedOn(date);
     return InkWell(
       borderRadius: BorderRadius.circular(AppTheme.radiusSmall),
-      onTap: () => _showDay(context, date),
+      onTap: () => _showDay(context, vm, date),
       child: Container(
         height: 64,
         margin: const EdgeInsets.all(2),
@@ -223,8 +226,7 @@ class _DayCell extends StatelessWidget {
     );
   }
 
-  void _showDay(BuildContext context, DateTime date) {
-    final vm = context.read<CoachViewModel>();
+  void _showDay(BuildContext context, CoachState vm, DateTime date) {
     final l10n = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final log = vm.logOf(date);

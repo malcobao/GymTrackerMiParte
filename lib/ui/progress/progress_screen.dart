@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../data/repositories/workout_repository.dart';
 import '../../domain/progress_calculator.dart';
 import '../core/app_theme.dart';
 import '../core/labels.dart';
 import '../core/widgets/charts.dart';
 import '../core/widgets/state_views.dart';
 import '../statistics/kpi_tile.dart';
-import 'progress_view_model.dart';
+import 'progress_providers.dart';
 
 /// Progress of one exercise: best estimated 1RM, chart and history.
-class ProgressScreen extends StatefulWidget {
+class ProgressScreen extends ConsumerWidget {
   const ProgressScreen({
     required this.exerciseId,
     required this.exerciseName,
@@ -22,37 +21,18 @@ class ProgressScreen extends StatefulWidget {
   final String exerciseName;
 
   @override
-  State<ProgressScreen> createState() => _ProgressScreenState();
-}
-
-class _ProgressScreenState extends State<ProgressScreen> {
-  late final vm = ProgressViewModel(
-    context.read<WorkoutRepository>(),
-    exerciseId: widget.exerciseId,
-  )..load();
-
-  @override
-  void dispose() {
-    vm.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.exerciseName)),
-      body: ListenableBuilder(
-        listenable: vm,
-        builder: (context, _) => StateSwitcher(
-          state: vm.state,
-          onRetry: vm.load,
-          empty: EmptyView(
-            message: l10n.noSetsForExercise,
-            icon: Icons.show_chart,
-          ),
-          loaded: (days) => _ProgressBody(days: days),
+      appBar: AppBar(title: Text(exerciseName)),
+      body: StateSwitcher(
+        value: ref.watch(exerciseProgressProvider(exerciseId)),
+        onRetry: () => ref.invalidate(exerciseProgressProvider(exerciseId)),
+        empty: EmptyView(
+          message: l10n.noSetsForExercise,
+          icon: Icons.show_chart,
         ),
+        loaded: (days) => _ProgressBody(days: days),
       ),
     );
   }

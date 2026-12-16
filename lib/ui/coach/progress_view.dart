@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
 
 import '../../domain/coach/contracts.dart';
 import '../../domain/coach/predictions.dart';
@@ -12,20 +12,20 @@ import '../../domain/validation.dart';
 import '../../utils/units.dart';
 import '../core/app_theme.dart';
 import '../core/labels.dart';
-import '../core/view_models/session_controller.dart';
+import '../core/state/session_provider.dart';
 import '../core/widgets/dialogs.dart';
 import '../core/widgets/state_views.dart';
-import 'coach_view_model.dart';
+import 'coach_providers.dart';
 import 'coach_widgets.dart';
 
 /// Live progress: when the goal is reached at this pace (with the science
 /// behind it), consistency, body weight with its forecast, and strength.
-class ProgressView extends StatelessWidget {
+class ProgressView extends ConsumerWidget {
   const ProgressView({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final vm = context.watch<CoachViewModel>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final vm = ref.watch(coachStateProvider)!;
     final cards = <Widget>[
       if (vm.forecast case final f?) _EtaCard(forecast: f),
       const _ConsistencyCard(),
@@ -50,13 +50,13 @@ class ProgressView extends StatelessWidget {
   }
 }
 
-class _EtaCard extends StatelessWidget {
+class _EtaCard extends ConsumerWidget {
   const _EtaCard({required this.forecast});
   final GoalForecast forecast;
 
   @override
-  Widget build(BuildContext context) {
-    final vm = context.read<CoachViewModel>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final vm = ref.watch(coachStateProvider)!;
     final l10n = context.l10n;
     final fmt = context.fmt;
     final theme = Theme.of(context);
@@ -190,12 +190,12 @@ class _EtaCard extends StatelessWidget {
   }
 }
 
-class _ConsistencyCard extends StatelessWidget {
+class _ConsistencyCard extends ConsumerWidget {
   const _ConsistencyCard();
 
   @override
-  Widget build(BuildContext context) {
-    final vm = context.watch<CoachViewModel>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final vm = ref.watch(coachStateProvider)!;
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final a = vm.adherence;
@@ -254,14 +254,14 @@ class _StatusCard extends StatelessWidget {
   );
 }
 
-class _WeightCard extends StatelessWidget {
+class _WeightCard extends ConsumerWidget {
   const _WeightCard();
 
-  Future<void> _log(BuildContext context) async {
+  Future<void> _log(BuildContext context, WidgetRef ref) async {
     final l10n = context.l10n;
-    final unit = context.read<SessionController>().unit;
-    final vm = context.read<CoachViewModel>();
-    final current = context.read<SessionController>().profile?.bodyWeightKg;
+    final unit = ref.read(weightUnitProvider);
+    final vm = ref.read(coachProvider.notifier);
+    final current = ref.read(profileProvider)?.bodyWeightKg;
     final controller = TextEditingController(
       text: current == null
           ? ''
@@ -322,8 +322,8 @@ class _WeightCard extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final vm = context.watch<CoachViewModel>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final vm = ref.watch(coachStateProvider)!;
     final l10n = context.l10n;
     final fmt = context.fmt;
     final scheme = Theme.of(context).colorScheme;
@@ -484,7 +484,7 @@ class _WeightCard extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: FilledButton.tonalIcon(
-              onPressed: () => _log(context),
+              onPressed: () => _log(context, ref),
               icon: const Icon(Icons.add),
               label: Text(l10n.logWeight),
             ),
@@ -516,12 +516,12 @@ class _Key extends StatelessWidget {
   );
 }
 
-class _StrengthCard extends StatelessWidget {
+class _StrengthCard extends ConsumerWidget {
   const _StrengthCard();
 
   @override
-  Widget build(BuildContext context) {
-    final vm = context.watch<CoachViewModel>();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final vm = ref.watch(coachStateProvider)!;
     final l10n = context.l10n;
     final fmt = context.fmt;
     final theme = Theme.of(context);
