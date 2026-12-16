@@ -4,7 +4,7 @@ Exposición individual, solo para el docente. Hay que cubrir los **3 requisitos*
 y nada más. Duración: unos 10 minutos más las preguntas.
 
 ## Antes de entrar (5 min)
-1. Abre la laptop. VS Code ya está en `GymTracker-Coach` con las pestañas listas.
+1. Abre la laptop. VS Code ya está en `Downloads\GymTrackerExamen\GymTrackerExamen` con las pestañas listas.
 2. En la terminal de VS Code: `flutter test` → debe decir **+142: All tests passed!**
 3. Abre la app: `flutter run -d chrome`. Llena el perfil y "Perfil de
    entrenamiento", eligiendo el día de hoy como día de entreno. No cierres Chrome.
