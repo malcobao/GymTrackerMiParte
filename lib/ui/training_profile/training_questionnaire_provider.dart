@@ -219,7 +219,10 @@ class TrainingQuestionnaireNotifier extends Notifier<QuestionnaireState> {
     final s = state;
     final beginner = s.level == ExperienceLevel.beginner;
     state = s.copyWith(saving: true);
+    // Read before the await: after it this notifier may be disposed (the
+    // screen can close), and a disposed ref throws.
     final session = ref.read(sessionProvider.notifier);
+    final profile = ref.read(profileProvider);
     final result = await ref
         .read(trainingProfileRepositoryProvider)
         .saveTrainingProfile(
@@ -259,7 +262,6 @@ class TrainingQuestionnaireNotifier extends Notifier<QuestionnaireState> {
         // The level is also a column of `profile`: keep the session in step.
         // (trainingProfileProvider re-reads by itself: the save bumped the
         // database revision.)
-        final profile = ref.read(profileProvider);
         if (profile != null && profile.experienceLevel != s.level) {
           session.profileChanged(_withLevel(profile, s.level));
         }

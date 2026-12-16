@@ -28,12 +28,13 @@ class SettingsActionsNotifier extends Notifier<bool> {
   Future<Exception?> setUnit(WeightUnit unit) async {
     final profile = ref.read(profileProvider);
     if (profile == null || profile.weightUnit == unit) return null;
+    final session = ref.read(sessionProvider.notifier);
     final result = await ref
         .read(profileRepositoryProvider)
         .saveProfile(profile.copyWith(weightUnit: unit));
     switch (result) {
       case Ok(:final value):
-        ref.read(sessionProvider.notifier).profileChanged(value);
+        session.profileChanged(value);
         return null;
       case Error(:final error):
         return error;
