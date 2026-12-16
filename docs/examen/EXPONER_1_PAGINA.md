@@ -36,6 +36,26 @@ se guarda en SQLite → el contador sube → todos los `ref.watch` se redibujan.
 Cierra mostrando `test/management/providers_test.dart`: *"Pruebo Riverpod sin
 pantallas con ProviderContainer."*
 
+## Arquitectura limpia: las carpetas (si preguntan "¿cómo está organizado?")
+
+Todo vive en `lib/application/`, con una carpeta por capa:
+
+| Carpeta | Qué tiene | Ejemplo |
+|---|---|---|
+| `container.dart` | La inyección de dependencias: cada repositorio y servicio es un provider de Riverpod | `routineRepositoryProvider`, `userClassifierProvider` |
+| `helpers_db/` | SQLite: crear y abrir la base, y los repositorios que hacen el SQL | `app_database.dart`, `sqlite_routine_repository.dart` |
+| `models/` | Las clases de datos | `user_profile.dart`, `routine.dart`, `workout_set.dart` |
+| `services/` | La lógica en Dart puro, sin pantallas: plan, predicciones, estadísticas y red neuronal | `plan_generator.dart`, `predictions.dart`, `fatigue_network.dart` |
+| `management/` | El estado con Riverpod: los Notifier y providers de cada pantalla | `coach_providers.dart`, `settings_provider.dart` |
+| `presentation/` | Lo que se ve: `app.dart`, `router.dart`, `theme.dart`, `pages/` (pantallas) y `widgets/` | `pages/today_view.dart` |
+
+`main.dart` solo abre la base y arranca `ProviderScope`.
+
+**Frase:** *"Las pantallas (presentation) solo hablan con management por
+medio de `ref.watch` y `ref.read`. Management usa los services y los
+repositorios de helpers_db, pero nunca los crea: los pide al container.
+Así puedo cambiar SQLite o el clasificador sin tocar ninguna pantalla."*
+
 ## Las 5 preguntas más probables
 1. **¿watch o read?** watch = observar y redibujar (como `Obx`); read = usar
    una vez en un botón.
