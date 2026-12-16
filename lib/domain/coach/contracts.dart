@@ -23,6 +23,7 @@ class UserClassification {
     required this.timeAvailability,
     required this.fatigue,
     this.source = 'rules',
+    this.confidence,
   });
 
   final ExperienceLevel experience;
@@ -31,6 +32,10 @@ class UserClassification {
 
   /// Which classifier produced it ("rules", "decision_tree", …).
   final String source;
+
+  /// How sure the classifier is of [fatigue] (0–1), when it can tell (the
+  /// neural network gives a probability; the rules cannot). Not stored.
+  final double? confidence;
 
   /// Stable text form, stored with the plan: `beginner|low|high`.
   String get code =>

@@ -15,6 +15,7 @@ import '../data/repositories/sqlite/sqlite_training_profile_repository.dart';
 import '../data/repositories/sqlite/sqlite_workout_repository.dart';
 import '../data/repositories/training_profile_repository.dart';
 import '../data/repositories/workout_repository.dart';
+import '../domain/ai/fatigue_network.dart';
 import '../domain/coach/contracts.dart';
 import '../utils/result.dart';
 
@@ -121,8 +122,11 @@ final dataRepositoryProvider = Provider<DataRepository>(
 // in the goals onboarding, the decision tree and the weekly classifier. See
 // docs/INTEGRATION.md.
 
+/// The trained neural network (falls back to the expert rules when the
+/// lifestyle answers are missing). Override with `RuleBasedClassifier()` to
+/// compare.
 final userClassifierProvider = Provider<UserClassifier>(
-  (ref) => const RuleBasedClassifier(),
+  (ref) => const NeuralClassifier(),
 );
 
 final goalSourceProvider = Provider<GoalSource>(

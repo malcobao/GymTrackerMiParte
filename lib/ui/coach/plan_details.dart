@@ -241,6 +241,13 @@ class _Hero extends StatelessWidget {
                   ),
                   icon: Icons.directions_walk,
                 ),
+                if (summary.classification.source == 'neural_network')
+                  Pill(switch (summary.classification.confidence) {
+                    final c? => l10n.networkConfidence(
+                      context.fmt.number(c * 100, decimals: 0),
+                    ),
+                    null => l10n.classifiedByNetwork,
+                  }, icon: Icons.hub_outlined),
               ],
             ),
           ],

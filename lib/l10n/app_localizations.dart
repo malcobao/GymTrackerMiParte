@@ -2315,6 +2315,18 @@ abstract class AppLocalizations {
   /// **'Take care: {area}'**
   String cautionArea(String area);
 
+  /// No description provided for @classifiedByNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Neural network'**
+  String get classifiedByNetwork;
+
+  /// No description provided for @networkConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Neural network · {percent}% sure'**
+  String networkConfidence(String percent);
+
   /// No description provided for @stepsGoal.
   ///
   /// In en, this message translates to:

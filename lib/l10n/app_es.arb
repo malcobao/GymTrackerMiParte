@@ -370,6 +370,8 @@
   "startLight": "Empieza liviano",
   "restSeconds": "Descanso {seconds} s",
   "cautionArea": "Cuidado: {area}",
+  "classifiedByNetwork": "Red neuronal",
+  "networkConfidence": "Red neuronal · {percent} % de confianza",
   "stepsGoal": "Camina {steps} pasos",
   "yourWeek": "Tu semana",
   "strengthSessions": "Sesiones de fuerza",

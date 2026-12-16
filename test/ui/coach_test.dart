@@ -99,6 +99,8 @@ void main() {
       find.text('Intermediate with some time and low fatigue'),
       findsOneWidget,
     );
+    // The fatigue comes from the neural network, with its confidence.
+    expect(find.textContaining('Neural network ·'), findsOneWidget);
     expect(find.text('Why this plan'), findsNothing); // further down
     await tester.tap(find.text('Use this plan'));
     await tester.pumpAndSettle();

@@ -655,6 +655,15 @@
       }
     }
   },
+  "classifiedByNetwork": "Neural network",
+  "networkConfidence": "Neural network · {percent}% sure",
+  "@networkConfidence": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "stepsGoal": "Walk {steps} steps",
   "@stepsGoal": {
     "placeholders": {
