@@ -6,19 +6,19 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gym_tracker/config/dependencies.dart';
-import 'package:gym_tracker/data/repositories/sqlite/sqlite_coach_repository.dart';
-import 'package:gym_tracker/data/repositories/sqlite/sqlite_profile_repository.dart';
-import 'package:gym_tracker/data/repositories/sqlite/sqlite_training_profile_repository.dart';
-import 'package:gym_tracker/domain/coach/contracts.dart';
-import 'package:gym_tracker/domain/coach/plan_generator.dart';
-import 'package:gym_tracker/domain/models/enums.dart';
-import 'package:gym_tracker/domain/models/training_enums.dart';
-import 'package:gym_tracker/domain/models/training_profile.dart';
-import 'package:gym_tracker/domain/models/user_profile.dart';
-import 'package:gym_tracker/main.dart';
-import 'package:gym_tracker/utils/result.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gym_tracker/application/container.dart';
+import 'package:gym_tracker/application/helpers_db/sqlite_coach_repository.dart';
+import 'package:gym_tracker/application/helpers_db/sqlite_profile_repository.dart';
+import 'package:gym_tracker/application/helpers_db/sqlite_training_profile_repository.dart';
+import 'package:gym_tracker/application/services/contracts.dart';
+import 'package:gym_tracker/application/services/plan_generator.dart';
+import 'package:gym_tracker/application/models/enums.dart';
+import 'package:gym_tracker/application/models/training_enums.dart';
+import 'package:gym_tracker/application/models/training_profile.dart';
+import 'package:gym_tracker/application/models/user_profile.dart';
+import 'package:gym_tracker/application/presentation/app.dart';
+import 'package:gym_tracker/application/models/result.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -224,8 +224,9 @@ void main() {
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
-        MultiProvider(
-          providers: appProviders(db, prefs, clock: () => now),
+        ProviderScope(
+          overrides: appOverrides(db, prefs, clock: () => now),
+          retry: noRetry,
           child: const GymTrackerApp(),
         ),
       );

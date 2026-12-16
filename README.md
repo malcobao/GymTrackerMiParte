@@ -76,22 +76,30 @@ flutter gen-l10n
 
 ```
 lib/
-  config/        dependency injection (which repository implementation)
-  data/
-    local/       database schema, opening per platform, change notifier
-    repositories/  abstract repositories + sqlite/ implementations (SQL)
-    errors/      database errors → app errors
-  domain/        models, validation, progress, statistics, reports (pure Dart)
-    ai/          user data encoded as numbers for classification/prediction
-    coach/       plan generator, energy model, predictions, contracts for steps 2–3
-  l10n/          English / Spanish texts
-  routing/       paths and router (bottom navigation with 5 tabs)
-  ui/            one folder per feature: screen + view model
-    core/        theme (design system), labels, shared widgets, charts
-test/            data (SQLite), domain, ui (end-to-end widget tests)
+  main.dart            opens SQLite and starts ProviderScope (nothing else)
+  l10n/                English / Spanish texts
+  application/
+    container.dart     dependency injection: every repository and service is a Riverpod provider
+    helpers_db/        SQLite: schema, opening per platform, repositories (interfaces + sqlite_*)
+    models/            data classes (profile, routine, exercise, set, plan, Result)
+    services/          pure Dart logic: plan generator, predictions, statistics,
+                       reports, validation, neural network (fatigue_network*.dart)
+    management/        Riverpod notifiers and providers (state of each screen)
+    presentation/
+      app.dart         root widget (theme, language, router)
+      router.dart      go_router + routes.dart
+      theme.dart       design system
+      pages/           one file per screen
+      widgets/         shared widgets and charts
+test/                  helpers_db, services, management, models, presentation
 ```
 
-Architecture: MVVM as in Flutter's architecture guide — views
-(`*_screen.dart`) → view models (`ChangeNotifier`) → repositories (abstract
-classes) → SQLite. `provider` for dependency injection, `go_router` for
-navigation.
+Architecture: layered, with state management fully in **Riverpod 3**
+(`flutter_riverpod`) — views (`ConsumerWidget` / `ConsumerStatefulWidget`,
+`*_screen.dart`) → providers and notifiers (`*_providers.dart`:
+`Notifier`, `AsyncNotifier`, `FutureProvider`, families, autoDispose) →
+repositories (abstract classes) → SQLite. Every dependency is a provider in
+`lib/application/container.dart` and is replaced in tests with `overrides`. A
+`databaseRevisionProvider` counter goes up after each write; every provider
+that reads data watches it, so all screens refresh by themselves.
+`go_router` for navigation. Spanish study guide: `docs/RIVERPOD.md`.

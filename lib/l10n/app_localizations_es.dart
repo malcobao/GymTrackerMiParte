@@ -1285,6 +1285,14 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get classifiedByNetwork => 'Red neuronal';
+
+  @override
+  String networkConfidence(String percent) {
+    return 'Red neuronal · $percent % de confianza';
+  }
+
+  @override
   String stepsGoal(String steps) {
     return 'Camina $steps pasos';
   }
