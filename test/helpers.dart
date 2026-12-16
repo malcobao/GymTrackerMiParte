@@ -1,8 +1,8 @@
-import 'package:gym_tracker/data/local/app_database.dart';
-import 'package:gym_tracker/domain/models/enums.dart';
-import 'package:gym_tracker/domain/models/user_profile.dart';
-import 'package:gym_tracker/domain/models/workout_set.dart';
-import 'package:gym_tracker/utils/result.dart';
+import 'package:gym_tracker/application/helpers_db/app_database.dart';
+import 'package:gym_tracker/application/models/enums.dart';
+import 'package:gym_tracker/application/models/user_profile.dart';
+import 'package:gym_tracker/application/models/workout_set.dart';
+import 'package:gym_tracker/application/models/result.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 /// A fresh, empty, in-memory SQLite database with the app's real schema.

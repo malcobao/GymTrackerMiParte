@@ -42,7 +42,7 @@ Regla de oro: **`watch` en `build`, `read` en eventos**.
 | Antes (tercer parcial) | Ahora (Riverpod) |
 | --- | --- |
 | `MultiProvider(providers: appProviders(...))` | `ProviderScope(overrides: appOverrides(...))` |
-| `lib/config/dependencies.dart` | `lib/config/providers.dart` |
+| `lib/application/dependencies.dart` | `lib/application/container.dart` |
 | 12 *view models* `extends ChangeNotifier` | `Notifier`, `AsyncNotifier`, `FutureProvider`, `Provider` |
 | `context.watch<X>()` / `context.read<X>()` | `ref.watch(xProvider)` / `ref.read(xProvider)` |
 | `ListenableBuilder(listenable: vm, ...)` | `ConsumerWidget` / `ConsumerStatefulWidget` / `Consumer` |
@@ -52,7 +52,7 @@ Regla de oro: **`watch` en `build`, `read` en eventos**.
 | `vm.load()` manual después de cada escritura | Automático: la escritura sube la revisión y Riverpod recalcula |
 
 Lo que **no** cambió (regla del proyecto: mantener lo esencial): la base de
-datos SQLite y sus migraciones, los repositorios, todo `lib/domain/`
+datos SQLite y sus migraciones, los repositorios, todo `lib/application/services/`
 (estadísticas, reportes, generador del plan, predicciones), el diseño, las
 animaciones, los dos idiomas y las rutas. Las 125 pruebas que ya existían
 siguen pasando sin tocar su lógica.
@@ -62,22 +62,22 @@ siguen pasando sin tocar su lógica.
 ## 3. Arquitectura por capas
 
 ```
-UI (widgets)            ConsumerWidget / ConsumerStatefulWidget   lib/ui/**/_screen.dart
+UI (widgets)            ConsumerWidget / ConsumerStatefulWidget   lib/application/presentation/**/_screen.dart
    │  ref.watch / ref.read
    ▼
-Estado (Riverpod)       Notifier, AsyncNotifier, FutureProvider    lib/ui/**/_providers.dart
+Estado (Riverpod)       Notifier, AsyncNotifier, FutureProvider    lib/application/presentation/**/_providers.dart
    │  ref.watch(repositoryProvider)
    ▼
-Repositorios            clases abstractas + SQLite                 lib/data/repositories/
+Repositorios            clases abstractas + SQLite                 lib/application/helpers_db/repositories/
    ▼
-Dominio (Dart puro)     estadísticas, reportes, IA (plan, predicciones)  lib/domain/
+Dominio (Dart puro)     estadísticas, reportes, IA (plan, predicciones)  lib/application/services/
 ```
 
 * La **capa de datos** no sabe nada de Flutter ni de Riverpod
   (`DatabaseChanges` es Dart puro con un *callback*). Por eso los
   repositorios se prueban solos.
 * La **inyección de dependencias** está en un solo archivo:
-  `lib/config/providers.dart`. La UI solo conoce tipos abstractos
+  `lib/application/container.dart`. La UI solo conoce tipos abstractos
   (`RoutineRepository`), nunca `SqliteRoutineRepository`.
 
 ---
@@ -122,7 +122,7 @@ runApp(
 * `GymTrackerApp` es un `ConsumerWidget`: hace `ref.watch(settingsProvider)`
   (tema e idioma) y `ref.watch(routerProvider)`.
 
-### 5.2 `config/providers.dart`: inyección de dependencias
+### 5.2 `application/container.dart`: inyección de dependencias
 
 ```dart
 final databaseProvider = Provider<Database>(
@@ -169,7 +169,7 @@ pantalla tenía que hacer `addListener` en `initState` y `removeListener` en
 
 Mientras un `FutureProvider` se recalcula, Riverpod **conserva el valor
 anterior** (`.value`), así que la lista no parpadea con un *spinner*
-(`skipLoadingOnRefresh` en `StateSwitcher`, `lib/ui/core/widgets/state_views.dart`).
+(`skipLoadingOnRefresh` en `StateSwitcher`, `lib/application/presentation/widgets/state_views.dart`).
 
 ### 5.4 Sesión y router
 
@@ -262,7 +262,7 @@ statisticsParamsProvider (Notifier) ──────────────�
 
 ### 5.7 El Coach (IA): un `AsyncNotifier`
 
-`lib/ui/coach/coach_providers.dart` es el archivo más importante.
+`lib/application/management/coach_providers.dart` es el archivo más importante.
 
 ```dart
 class CoachNotifier extends AsyncNotifier<CoachState> {
@@ -356,7 +356,7 @@ de entrenamiento cambian la predicción por completo. Y el rango de la
 predicción de fuerza era fijo (60 %–130 % de la ganancia), igual para quien
 registra datos muy estables que para quien registra datos dispersos.
 
-### La mejora (en `lib/domain/coach/predictions.dart`)
+### La mejora (en `lib/application/services/predictions.dart`)
 
 1. **Estimador de Theil–Sen** (`RobustTrend`): la pendiente es la
    **mediana** de las pendientes de todos los pares de puntos
@@ -380,7 +380,7 @@ registra datos muy estables que para quien registra datos dispersos.
 
 ### Cómo demostrarlo
 
-`test/domain/coach/predictions_test.dart`, grupo *robust trend*:
+`test/services/predictions_test.dart`, grupo *robust trend*:
 
 * con pesajes que bajan 0,5 kg/semana y **un error de tipeo**, Theil–Sen
   sigue dando −0,5 kg/semana y mínimos cuadrados se desvía más de 0,5;
@@ -407,14 +407,14 @@ flutter test      # 136 pruebas
 flutter analyze
 ```
 
-* `test/state/providers_test.dart` (nuevo): prueba Riverpod **sin widgets**
+* `test/management/providers_test.dart` (nuevo): prueba Riverpod **sin widgets**
   con `ProviderContainer` (lo mismo que el `ProviderScope`): sin perfil va a
   onboarding; crear una rutina sube la revisión y la lista se vuelve a leer
   sola; un nombre duplicado vuelve como error; los ajustes son inmutables y
   se guardan.
-* `test/ui/*.dart`: la app completa (router, providers, pantallas) sobre una
+* `test/presentation/*.dart`: la app completa (router, providers, pantallas) sobre una
   base SQLite en memoria, con la fecha fija por `clockProvider`.
-* `test/data`, `test/domain`: repositorios y cálculos puros, sin cambios de
+* `test/helpers_db`, `test/services`: repositorios y cálculos puros, sin cambios de
   lógica.
 
 Nota: con Flutter 3.50, `flutter analyze` muestra avisos *info*
@@ -471,11 +471,11 @@ Por `databaseRevisionProvider` (sección 5.3 y 6).
 
 **¿Cómo pruebas un provider?**
 `ProviderContainer(overrides: [...])` y `container.read(...)`. Ver
-`test/state/providers_test.dart`.
+`test/management/providers_test.dart`.
 
 **¿Dónde se conecta la parte de tu compañero (clasificación)?**
 `userClassifierProvider`, `goalSourceProvider`,
-`weeklyStatusClassifierProvider` en `config/providers.dart`; se cambian con
+`weeklyStatusClassifierProvider` en `application/container.dart`; se cambian con
 `overrides` (ver `docs/INTEGRATION.md`).
 
 **¿Usaste generación de código (`@riverpod`)?**
@@ -493,24 +493,24 @@ Solo para estado efímero de formularios y del *hover* de gráficos
 
 | Archivo | Providers |
 | --- | --- |
-| `config/providers.dart` | `databaseProvider`, `sharedPreferencesProvider`, `clockProvider`, `databaseRevisionProvider`, `databaseChangesProvider`, 6 repositorios, 3 contratos de IA |
-| `routing/router.dart` | `routerProvider` |
-| `ui/core/state/session_provider.dart` | `sessionProvider`, `sessionStatusProvider`, `profileProvider`, `weightUnitProvider` |
-| `ui/core/state/settings_provider.dart` | `settingsProvider` |
-| `ui/core/state/training_profile_provider.dart` | `trainingProfileProvider` |
-| `ui/core/state/lookups_provider.dart` | `lookupsProvider` |
-| `ui/routines/routine_list_providers.dart` | `routinesProvider`, `activeRoutineNamesProvider`, `routineListProvider` |
-| `ui/routines/routine_detail_providers.dart` | `routineProvider`, `exercisesProvider`, `activeExerciseNamesProvider`, `routineDetailProvider` |
-| `ui/workout/workout_providers.dart` | `workoutItemsProvider`, `workoutProvider` |
-| `ui/progress/progress_providers.dart` | `exerciseProgressProvider` |
-| `ui/statistics/statistics_providers.dart` | `statisticsFilterProvider`, `statisticsRecordsProvider`, `statisticsParamsProvider`, `statisticsProvider` |
-| `ui/reports/reports_providers.dart` | `reportsFilterProvider`, `reportRecordsProvider`, `reportConfigProvider`, `reportTableProvider` |
-| `ui/settings/settings_providers.dart` | `tableCountsProvider`, `settingsActionsProvider` |
-| `ui/profile/profile_form_provider.dart` | `profileFormProvider` |
-| `ui/training_profile/training_questionnaire_provider.dart` | `trainingQuestionnaireProvider` |
-| `ui/training_profile/calibration_provider.dart` | `calibrationProvider` |
-| `ui/coach/coach_providers.dart` | `coachProvider`, `coachStateProvider`, `coachMonthProvider`, `coachBusyProvider`, `quoteIndexProvider` |
-| `ui/coach/plan_preview_screen.dart` | `planPreviewProvider` |
+| `application/container.dart` | `databaseProvider`, `sharedPreferencesProvider`, `clockProvider`, `databaseRevisionProvider`, `databaseChangesProvider`, 6 repositorios, 3 contratos de IA |
+| `application/presentation/router.dart` | `routerProvider` |
+| `application/management/session_provider.dart` | `sessionProvider`, `sessionStatusProvider`, `profileProvider`, `weightUnitProvider` |
+| `application/management/settings_provider.dart` | `settingsProvider` |
+| `application/management/training_profile_provider.dart` | `trainingProfileProvider` |
+| `application/management/lookups_provider.dart` | `lookupsProvider` |
+| `application/management/routine_list_providers.dart` | `routinesProvider`, `activeRoutineNamesProvider`, `routineListProvider` |
+| `application/management/routine_detail_providers.dart` | `routineProvider`, `exercisesProvider`, `activeExerciseNamesProvider`, `routineDetailProvider` |
+| `application/management/workout_providers.dart` | `workoutItemsProvider`, `workoutProvider` |
+| `application/management/progress_providers.dart` | `exerciseProgressProvider` |
+| `application/management/statistics_providers.dart` | `statisticsFilterProvider`, `statisticsRecordsProvider`, `statisticsParamsProvider`, `statisticsProvider` |
+| `application/management/reports_providers.dart` | `reportsFilterProvider`, `reportRecordsProvider`, `reportConfigProvider`, `reportTableProvider` |
+| `application/management/settings_providers.dart` | `tableCountsProvider`, `settingsActionsProvider` |
+| `application/management/profile_form_provider.dart` | `profileFormProvider` |
+| `application/management/training_questionnaire_provider.dart` | `trainingQuestionnaireProvider` |
+| `application/management/calibration_provider.dart` | `calibrationProvider` |
+| `application/management/coach_providers.dart` | `coachProvider`, `coachStateProvider`, `coachMonthProvider`, `coachBusyProvider`, `quoteIndexProvider` |
+| `application/presentation/pages/plan_preview_screen.dart` | `planPreviewProvider` |
 
 ## Fuentes
 

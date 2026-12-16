@@ -13,21 +13,21 @@ Fuentes: documentación oficial de Riverpod (riverpod.dev) y del paquete GetX
 
 | En clase (GetX) | En mi proyecto (Riverpod) | Dónde verlo en GymTracker |
 |---|---|---|
-| `class Controlador extends GetxController` | `class XNotifier extends Notifier<Estado>` (o `AsyncNotifier` si carga datos) | `lib/ui/core/state/settings_provider.dart` (`SettingsNotifier`) |
+| `class Controlador extends GetxController` | `class XNotifier extends Notifier<Estado>` (o `AsyncNotifier` si carga datos) | `lib/application/management/settings_provider.dart` (`SettingsNotifier`) |
 | `final cargando = true.obs;` (variable observable) | `state` del Notifier (un solo estado inmutable) | `AppSettings` en el mismo archivo |
 | `cargando.value = false;` | `state = state.copyWith(...)` | `setThemeMode`, `setAccent` en `SettingsNotifier` |
-| `Obx(() => ...)` (se redibuja solo) | `ConsumerWidget` + `ref.watch(provider)` | cualquier pantalla, p. ej. `lib/ui/settings/settings_screen.dart` |
-| `Get.put(Controlador())` (registrar) | declarar `final xProvider = NotifierProvider(...)` (Riverpod lo crea solo cuando alguien lo usa) | `lib/config/providers.dart` |
-| `Get.lazyPut(() => Controlador())` | todos los providers ya son "lazy" por defecto | `lib/config/providers.dart` |
+| `Obx(() => ...)` (se redibuja solo) | `ConsumerWidget` + `ref.watch(provider)` | cualquier pantalla, p. ej. `lib/application/presentation/pages/settings_screen.dart` |
+| `Get.put(Controlador())` (registrar) | declarar `final xProvider = NotifierProvider(...)` (Riverpod lo crea solo cuando alguien lo usa) | `lib/application/container.dart` |
+| `Get.lazyPut(() => Controlador())` | todos los providers ya son "lazy" por defecto | `lib/application/container.dart` |
 | `Get.find<GeminiService>()` | `ref.read(provider)` o `ref.watch(provider)` | `ref.watch(profileRepositoryProvider)` en `session_provider.dart` |
 | `controller.cargarUsuarios` en un botón | `ref.read(provider.notifier).metodo()` | botones de Ajustes: `settingsNotifier.setAccent(i)` |
 | `onInit()` | `build()` del Notifier | `SessionNotifier.build()` en `session_provider.dart` |
-| `onClose()` (liberar) | `ref.onDispose(() { ... })` | `lib/routing/router.dart` |
+| `onClose()` (liberar) | `ref.onDispose(() { ... })` | `lib/application/presentation/router.dart` |
 | `GetxService` (vive toda la app) | `Provider` normal (sin `autoDispose`) | repositorios en `providers.dart` |
 | `await Get.putAsync(() => GeminiService().init())` en `main` | abrir la base en `main` y pasarla con `ProviderScope(overrides: ...)` | `lib/main.dart` |
 | `initialBinding: BindingsBuilder(...)` | `ProviderScope(overrides: appOverrides(...))` | `lib/main.dart` |
 | `RxBool cargando` + `RxString errorMensaje` | `AsyncValue` (ya trae cargando / datos / error) | `sessionProvider`, `coachProvider` |
-| `Get.to(() => Detalle(...))` / `Get.back()` | `context.push(ruta)` / `context.pop()` (go_router) | `lib/ui/coach/today_view.dart` |
+| `Get.to(() => Detalle(...))` / `Get.back()` | `context.push(ruta)` / `context.pop()` (go_router) | `lib/application/presentation/pages/today_view.dart` |
 
 **Frase clave:** *"En GetX el estado vive en variables `.obs` sueltas dentro
 del controlador. En Riverpod el estado es un solo objeto inmutable y se
@@ -86,9 +86,9 @@ class Livi extends ConsumerWidget {
 ```
 
 **Dónde está esto mismo en GymTracker:** `sessionProvider` en
-`lib/ui/core/state/session_provider.dart` es exactamente este patrón. Su
+`lib/application/management/session_provider.dart` es exactamente este patrón. Su
 `build()` lee el perfil desde SQLite (en vez de pedir usuarios por http), y el
-`StateSwitcher` en `lib/ui/core/widgets/state_views.dart` usa `value.when(...)`
+`StateSwitcher` en `lib/application/presentation/widgets/state_views.dart` usa `value.when(...)`
 para mostrar cargando, error o la lista.
 
 ---
@@ -123,12 +123,12 @@ AutovalidateMode.onUserInteraction`, `showDatePicker` y un botón que llama
 
 En GymTracker es **igual**:
 
-- `lib/ui/profile/profile_form_screen.dart`: la fecha de nacimiento abre
+- `lib/application/presentation/pages/profile_form_screen.dart`: la fecha de nacimiento abre
   `showDatePicker` y antes de guardar hace `_formKey.currentState!.validate()`.
-- `lib/ui/training_profile/training_profile_screen.dart`: peso y
+- `lib/application/presentation/pages/training_profile_screen.dart`: peso y
   repeticiones usan `autovalidateMode: AutovalidateMode.onUserInteraction`.
 - Las reglas (mínimos, máximos, números válidos) están en
-  `lib/domain/validation.dart`, separadas de la pantalla.
+  `lib/application/services/validation.dart`, separadas de la pantalla.
 
 *"El texto que escribe el usuario mientras llena el formulario es estado
 efímero, así que se queda en el widget con `TextEditingController`, como en
@@ -142,7 +142,7 @@ En clase: un diálogo con `ColorPicker` y `setState(() => _colorSemilla = ...)`.
 
 En GymTracker: **Ajustes → Color de acento**. Hay 6 colores fijos en
 `AppTheme.accents`, y al tocar uno se llama
-`settingsNotifier.setAccent(i)` (`lib/ui/settings/settings_screen.dart`). El
+`settingsNotifier.setAccent(i)` (`lib/application/presentation/pages/settings_screen.dart`). El
 tema de toda la app se genera con ese color semilla.
 
 *"La diferencia con clase: allí el color se guardaba con `setState` y solo
@@ -184,22 +184,22 @@ en Colab igual que los de clase):
 | Pérdida | `binary_crossentropy` / `sparse_categorical_crossentropy` | `sparse_categorical_crossentropy` |
 | Optimizador | Adam | Adam (lr 0.01), 150 épocas, `EarlyStopping` |
 | Resultado | exactitud | **95,83 %** en prueba (1.200 casos) + matriz de confusión |
-| Exportar | `.tflite` | los pesos a un archivo Dart (`lib/domain/ai/fatigue_network_weights.dart`) |
+| Exportar | `.tflite` | los pesos a un archivo Dart (`lib/application/services/fatigue_network_weights.dart`) |
 
-**En la app** (`lib/domain/ai/fatigue_network.dart`): la red se ejecuta en
+**En la app** (`lib/application/services/fatigue_network.dart`): la red se ejecuta en
 Dart puro, multiplicando las entradas por los pesos:
 `oculta = relu(x · W1 + b1)` y `salida = softmax(oculta · W2 + b2)`. Gana la
 clase con mayor probabilidad, y esa probabilidad se muestra en el plan como
 **"Red neuronal · NN % de confianza"**.
 
-**Con Riverpod:** solo cambié una línea en `lib/config/providers.dart`:
+**Con Riverpod:** solo cambié una línea en `lib/application/container.dart`:
 `userClassifierProvider` ahora devuelve `NeuralClassifier()` en vez de
 `RuleBasedClassifier()`. Ninguna pantalla cambió. Si el usuario todavía no
 respondió las preguntas de estilo de vida, la red no tiene entradas y se usan
 las reglas.
 
 **Un test comprueba** que Dart da las mismas probabilidades que Keras
-(diferencia menor a 0,0001) en 5 casos (`test/domain/ai/fatigue_network_test.dart`).
+(diferencia menor a 0,0001) en 5 casos (`test/services/fatigue_network_test.dart`).
 
 **Preguntas que te pueden hacer:**
 

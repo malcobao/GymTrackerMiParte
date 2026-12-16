@@ -2,7 +2,7 @@
 // Run: dart run tool/catalog_sql.dart (used once for migration 3; a released
 // migration is never regenerated).
 // ignore_for_file: avoid_print
-import 'package:gym_tracker/domain/coach/exercise_catalog.dart';
+import 'package:gym_tracker/application/services/exercise_catalog.dart';
 
 String snake(String camel) => camel.replaceAllMapped(
   RegExp('[A-Z]'),

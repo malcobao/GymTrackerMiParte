@@ -3,7 +3,7 @@
 Everything is stored on the device in one SQLite file (`gym_tracker.db`):
 a file in the app's private folder on Android/iOS, and IndexedDB (SQLite
 compiled to WebAssembly) in the browser. The schema lives in
-[`lib/data/local/app_database.dart`](../lib/data/local/app_database.dart).
+[`lib/application/helpers_db/app_database.dart`](../lib/application/helpers_db/local/app_database.dart).
 
 ## Training log (version 1)
 
@@ -29,7 +29,7 @@ accent colour) are device settings kept in shared_preferences.
 Everything the classification and prediction steps need to know about the
 user, beyond the basic profile (age, sex, height, weight, experience and
 goal are already in `profile`). Collected by the training-profile
-questionnaire (`ui/training_profile/`).
+questionnaire (`application/presentation/pages/training_profile_screen.dart`).
 
 ```text
 profile (1) ──1 lifestyle                       work, sleep, steps
@@ -73,7 +73,7 @@ Why it is shaped this way:
 * Everything belongs to the profile (`ON DELETE CASCADE`), so "Delete all
   data" removes it too; lookup tables stay.
 
-`domain/ai/user_features.dart` turns the profile and these tables into a
+`application/services/user_features.dart` turns the profile and these tables into a
 map of numbers (age, BMI, weekly minutes, sleep, shift work, injury
 severity, relative strength per lift…), the input of the classification and
 prediction steps.
@@ -124,7 +124,7 @@ Why it is shaped this way:
   target (it moves: double progression and "too light / too heavy");
   `checkin_items` holds what happened, including the previous target so an
   untick restores it exactly.
-* **Faces are calculated, not stored** (`DayOutcome` in `domain/coach/predictions.dart`).
+* **Faces are calculated, not stored** (`DayOutcome` in `application/services/predictions.dart`).
 * Catalog, references and contraindications are lookup tables (not code
   only), so the database can explain every recommendation; a test checks
   they match the Dart catalog.
@@ -152,9 +152,9 @@ fresh install).
 | No duplicate set numbers | `UNIQUE (exercise_id, performed_on, set_number)` |
 
 The forms check the same limits on every keystroke (real-time validation,
-[`lib/domain/validation.dart`](../lib/domain/validation.dart)); the database
+[`lib/application/services/validation.dart`](../lib/application/services/validation.dart)); the database
 is the final authority. Database errors are translated into friendly,
-translated messages ([`lib/data/errors/app_exception.dart`](../lib/data/errors/app_exception.dart)).
+translated messages ([`lib/application/helpers_db/app_exception.dart`](../lib/application/helpers_db/errors/app_exception.dart)).
 
 ### Deleting with referential integrity
 
@@ -176,9 +176,9 @@ UI → view model → repository (abstract) → SQLite implementation (SQL).
 | `exercises` | `addExercise` | `listExercises`, `listAllExercises` (JOIN) | `updateExercise`, `reorderExercises`, `archiveExercise`, `restoreExercise` | `deleteExercise` (`withHistory`) |
 | `workout_sets` | `SqliteWorkoutRepository.logSet` | `listSetsOn`, `listSetsForExercise`, `records` (3-table JOIN with filters) | `updateSet` | `deleteSet` (renumbers the rest) |
 
-Screens that trigger them: `ui/profile/profile_form_screen.dart`,
-`ui/routines/routine_list_screen.dart`, `ui/routines/routine_detail_screen.dart`,
-`ui/workout/workout_screen.dart`, `ui/settings/settings_screen.dart`.
+Screens that trigger them: `application/presentation/pages/profile_form_screen.dart`,
+`application/presentation/pages/routine_list_screen.dart`, `application/presentation/pages/routine_detail_screen.dart`,
+`application/presentation/pages/workout_screen.dart`, `application/presentation/pages/settings_screen.dart`.
 
 ## Statistics and reports
 
@@ -186,7 +186,7 @@ Both start from one parameterised query, `SqliteWorkoutRepository.records`
 (`workout_sets JOIN exercises JOIN routines WHERE …`), and compute in pure
 Dart so every number is unit-tested.
 
-**Statistics** (`domain/statistics.dart`, screen `ui/statistics/`). Global
+**Statistics** (`application/services/statistics.dart`, screen `application/presentation/pages/statistics_screen.dart`). Global
 parameters: period (7/30/90 days, 12 months, all, custom range), routine,
 exercise, muscle group.
 
@@ -200,7 +200,7 @@ exercise, muscle group.
 6. Top exercises — ranking bars; parameters: rank by (volume/best 1RM), size
    (3/5/10).
 
-**Reports** (`domain/reports.dart`, screen `ui/reports/`). Parameters: report
+**Reports** (`application/services/reports.dart`, screen `application/presentation/pages/reports_screen.dart`). Parameters: report
 type, period, routine, exercise, muscle group, grouping (by period), sort
 column and direction (also by tapping a column header). Every report has a
 totals row (except records) and can be copied as CSV.

@@ -12,7 +12,7 @@ y nada más. Duración: unos 10 minutos más las preguntas.
 ## 1) "El mismo proyecto, totalmente basado en Riverpod" (4 min)
 - **Muestra:** `pubspec.yaml` → solo `flutter_riverpod`, sin `provider` ni GetX.
 - **Muestra:** `lib/main.dart` → `ProviderScope(overrides: ...)`.
-- **Muestra:** `lib/config/providers.dart` → los repositorios son providers, y
+- **Muestra:** `lib/application/container.dart` → los repositorios son providers, y
   `databaseRevisionProvider` es el contador que hace que todo se actualice solo.
 - **Demuéstralo en la app:** Coach → Hoy → marca un ejercicio → ve a
   Estadísticas: ya aparece, sin recargar.
@@ -26,14 +26,14 @@ y nada más. Duración: unos 10 minutos más las preguntas.
   *"Keras: 5 entradas, Dense(16, relu), Dense(3, softmax), 95,8 % en prueba.
   Exporté los pesos a Dart y lo conecté cambiando un solo provider."*
 - **Tendencia robusta:** pestaña Progreso → pronóstico.
-  `lib/domain/coach/predictions.dart` → `RobustTrend`.
+  `lib/application/services/predictions.dart` → `RobustTrend`.
   *"Usa la mediana de las pendientes (Theil–Sen): un dato mal escrito ya no
   arruina la predicción."*
 
 ## 3) "Dominio del código" (3 min)
 Explica el viaje de **un clic**: botón → `ref.read(coachProvider.notifier)` →
 se guarda en SQLite → el contador sube → todos los `ref.watch` se redibujan.
-Cierra mostrando `test/state/providers_test.dart`: *"Pruebo Riverpod sin
+Cierra mostrando `test/management/providers_test.dart`: *"Pruebo Riverpod sin
 pantallas con ProviderContainer."*
 
 ## Las 5 preguntas más probables

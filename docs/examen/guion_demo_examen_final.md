@@ -29,11 +29,11 @@ Duración: unos 10 minutos. En cada paso tienes **qué hacer**
    * Nunca toques **"Borrar todos los datos"** en Ajustes durante la demo.
 5. Deja abiertas estas pestañas en VS Code, en este orden:
    1. `lib/main.dart`
-   2. `lib/config/providers.dart`
-   3. `lib/ui/routines/routine_list_screen.dart`
-   4. `lib/ui/coach/coach_providers.dart`
-   5. `lib/domain/coach/predictions.dart` (busca `RobustTrend` con Ctrl+F)
-   6. `test/state/providers_test.dart`
+   2. `lib/application/container.dart`
+   3. `lib/application/presentation/pages/routine_list_screen.dart`
+   4. `lib/application/management/coach_providers.dart`
+   5. `lib/application/services/predictions.dart` (busca `RobustTrend` con Ctrl+F)
+   6. `test/management/providers_test.dart`
 
 ---
 
@@ -175,7 +175,7 @@ Señala `ProviderScope(...)`.
 *"Aquí empieza Riverpod. El `ProviderScope` guarda el estado de todos los
 providers. Le paso la base de datos ya abierta con `overrides`."*
 
-### Pestaña 2: `lib/config/providers.dart`
+### Pestaña 2: `lib/application/container.dart`
 
 Señala `routineRepositoryProvider` y luego `class DatabaseRevision`.
 
@@ -185,7 +185,7 @@ memoria. Y este es el contador: cada vez que se guarda algo sube en uno, y
 todos los providers de datos lo observan. Eso es lo que vieron en la
 demostración."*
 
-### Pestaña 3: `lib/ui/routines/routine_list_screen.dart`
+### Pestaña 3: `lib/application/presentation/pages/routine_list_screen.dart`
 
 Busca con Ctrl+F `ref.watch(routinesProvider`.
 
@@ -194,7 +194,7 @@ redibuja cuando cambia. `routinesProvider` es una family: recibe `true` o
 `false` para mostrar las rutinas archivadas o las activas. En los botones
 uso `ref.read`, porque solo ejecutan una acción."*
 
-### Pestaña 4: `lib/ui/coach/coach_providers.dart`
+### Pestaña 4: `lib/application/management/coach_providers.dart`
 
 Busca `class CoachNotifier`.
 
@@ -203,7 +203,7 @@ del mes del calendario y del contador. Si cualquiera cambia, se recalcula
 solo. Devuelve un `CoachState` inmutable con las caritas, la constancia y
 las predicciones."*
 
-### Pestaña 5: `lib/domain/coach/predictions.dart` (la mejora del modelo)
+### Pestaña 5: `lib/application/services/predictions.dart` (la mejora del modelo)
 
 Busca `RobustTrend`.
 
@@ -215,7 +215,7 @@ promedio: un cero por error casi no la mueve. Además, para la fuerza
 calculo un intervalo de predicción aproximado del 95 % con la dispersión de
 los datos del propio usuario."*
 
-### Pestaña 5b: `lib/domain/ai/fatigue_network.dart` + el notebook
+### Pestaña 5b: `lib/application/services/fatigue_network.dart` + el notebook
 
 Abre `tool/neural_classifier/entrenar_red_cansancio.ipynb` (o en Colab).
 
@@ -225,7 +225,7 @@ pesos a Dart, y aquí la app hace la multiplicación: relu y luego softmax.
 Para conectarla solo cambié el provider `userClassifierProvider`; ninguna
 pantalla se enteró."*
 
-### Pestaña 6: `test/state/providers_test.dart` + terminal
+### Pestaña 6: `test/management/providers_test.dart` + terminal
 
 Ejecuta en la terminal:
 

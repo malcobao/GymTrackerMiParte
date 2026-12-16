@@ -77,7 +77,7 @@ todos los providers. Le paso la base de datos ya abierta con `overrides`.
 `retry: noRetry` apaga los reintentos automáticos de Riverpod 3, porque la
 base es local y reintentar fallaría igual."*
 
-### Pedazo 2: la caja de herramientas, en `lib/config/providers.dart`
+### Pedazo 2: la caja de herramientas, en `lib/application/container.dart`
 
 ```dart
 final routineRepositoryProvider = Provider<RoutineRepository>(
@@ -120,7 +120,7 @@ Estadísticas, Reportes y el Coach observan ese contador, así que se
 actualizan solos aunque estén en otra pestaña. Antes cada pantalla tenía
 que suscribirse y desuscribirse a mano."*
 
-### Pedazo 4: una pantalla mirando la pizarra, en `lib/ui/routines/routine_list_screen.dart`
+### Pedazo 4: una pantalla mirando la pizarra, en `lib/application/presentation/pages/routine_list_screen.dart`
 
 ```dart
 final showArchived = ref.watch(routineListProvider);
@@ -146,7 +146,7 @@ await ref.read(routineListProvider.notifier).create(nombre, descripcion);
 solo una acción. Y no tengo que recargar la lista a mano: al guardar sube
 el contador y la lista se actualiza sola."*
 
-### Pedazo 5: el Coach (la parte de IA), en `lib/ui/coach/coach_providers.dart`
+### Pedazo 5: el Coach (la parte de IA), en `lib/application/management/coach_providers.dart`
 
 ```dart
 class CoachNotifier extends AsyncNotifier<CoachState> {
@@ -246,7 +246,7 @@ Léelo en voz alta varias veces. Puedes decirlo casi de memoria.
 > estado a **Riverpod 3**. Quité el paquete provider y todos los
 > ChangeNotifier. Ahora cada dato es un provider."
 >
-> **(3. Cómo está organizado)** "En `config/providers.dart` está la
+> **(3. Cómo está organizado)** "En `application/container.dart` está la
 > inyección de dependencias: la base de datos, los repositorios y los
 > puntos donde se conecta la clasificación. Cada pantalla tiene su archivo
 > de providers. Uso `Notifier` para lo que cambia con botones,
@@ -308,7 +308,7 @@ Léelo en voz alta varias veces. Puedes decirlo casi de memoria.
 
 9. **¿Cómo pruebas los providers?**
    "Con `ProviderContainer`, que es como el `ProviderScope` pero sin
-   pantallas. Está en `test/state/providers_test.dart`."
+   pantallas. Está en `test/management/providers_test.dart`."
 
 10. **¿Por qué todavía hay `setState` en algunas pantallas?**
     "Solo para cosas que importan a un único widget, como lo que escribes en
@@ -329,11 +329,11 @@ código: casi todos los providers tienen uno que explica qué hacen.
 Archivos para tener abiertos en VS Code durante la defensa:
 
 1. `lib/main.dart` (pedazo 1)
-2. `lib/config/providers.dart` (pedazos 2 y 3)
-3. `lib/ui/routines/routine_list_screen.dart` y `routine_list_providers.dart` (pedazo 4)
-4. `lib/ui/coach/coach_providers.dart` (pedazo 5)
-5. `lib/domain/coach/predictions.dart`: busca `RobustTrend` (la mejora)
-6. `test/state/providers_test.dart` (las pruebas de Riverpod)
+2. `lib/application/container.dart` (pedazos 2 y 3)
+3. `lib/application/presentation/pages/routine_list_screen.dart` y `routine_list_providers.dart` (pedazo 4)
+4. `lib/application/management/coach_providers.dart` (pedazo 5)
+5. `lib/application/services/predictions.dart`: busca `RobustTrend` (la mejora)
+6. `test/management/providers_test.dart` (las pruebas de Riverpod)
 
 ---
 
